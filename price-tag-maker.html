@@ -1,33 +1,50 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Price Tag Maker — A4 price tags with barcode/QR (free)</title>
 <meta name="description" content="Make A4 price tag sheets from a product list or Excel: barcode or QR, cut lines, sale badge and your shop name. Free, no sign-up.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230a9d6e'/%3E%3Cpath d='M5 8h14M5 12h14M5 16h9' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/app.css"></head><body>
-<header class="top"><div class="wrap"><div class="brand">Seller Bulk Studio</div><div class="tagline">Price Tags — A4 sheets, barcode/QR, sale badge</div>
-<nav class="tabs"><a href="index.html">Home</a><a href="bulk-photos.html">Bulk Photos</a><a href="shipping-labels.html">Shipping Labels</a><a class="on" href="price-tags.html">Price Tags</a><a href="invoice.html">Invoice</a><a href="barcode-qr.html">Barcode / QR</a></nav></div></header>
+<header class="top"><div class="wrap">
+<div class="brandrow">
+<div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div>
+<div><div class="brand">Seller Bulk <span class="hl">Studio</span></div><div class="tagline">Price Tags — A4 sheets, barcode/QR, sale badge</div></div>
+<div class="badges">
+<span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>100% Free</span>
+<span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg>No Sign-up</span>
+<span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg>Private — on-device</span>
+</div></div>
+<nav class="tabs"><a href="index.html">Home</a><a href="bulk-photos.html">Bulk Photos</a><a href="shipping-labels.html">Shipping Labels</a><a class="on" href="price-tags.html">Price Tags</a><a href="invoice.html">Invoice</a><a href="barcode-qr.html">Barcode / QR</a></nav>
+</div></header>
 <main>
-<p class="privacy"><strong>Privacy:</strong> Aap ki product list is device se bahar nahi jati.</p>
+<p class="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg><span><strong>Privacy:</strong> Aap ki product list is device se bahar nahi jati.</span></p>
 <h1>Price Tags — A4 sheets</h1>
-<div class="card"><div id="profileBox"></div>
-<label>Products paste karein — har line: Naam, Price, Old Price (optional), SKU (optional)</label>
+<div class="stepbar">
+<div class="sb"><span class="n">1</span>Products paste / Excel</div>
+<div class="sb"><span class="n">2</span>Barcode ya QR chunein</div>
+<div class="sb"><span class="n">3</span>PDF → print → kaatein</div>
+</div>
+<div class="card"><div id="profileBox" class="profilebox"></div>
+<label>Products paste karein <span class="hint">— har line: Naam, Price, Old Price (optional), SKU (optional)</span></label>
 <textarea id="pasteText" placeholder="Cotton Kurta, 1999, 2999, KUR-001"></textarea>
-<p><button class="btn ghost" id="sampleBtn" type="button">Sample bhar dein</button>
-<button class="btn" id="pasteBtn" type="button">Paste se products lein</button></p>
-<label>Ya Excel/CSV dein (columns: name, price, old price, sku)</label>
+<div class="btnrow"><button class="btn ghost" id="sampleBtn" type="button">Sample bhar dein</button>
+<button class="btn" id="pasteBtn" type="button">Paste se products lein</button></div>
+<label>Ya Excel/CSV dein <span class="hint">(columns: name, price, old price, sku)</span></label>
 <input type="file" id="sheetFile" accept=".csv,.xlsx,.xls">
 <p class="check"><input type="checkbox" id="qrToggle"><span>Barcode ki jagah QR code lagayein</span></p>
-<p id="count" class="mut">0 products</p><div class="scroll" id="preview"></div>
-<p style="margin-top:12px"><button class="btn" id="buildBtn" type="button">Price Tags PDF banayein</button></p>
-<p id="status" class="mut"></p>
+<p id="count" class="countbar">0 products</p><div class="scroll" id="preview"></div>
+<div class="btnrow"><button class="btn" id="buildBtn" type="button">🖨 Price Tags PDF banayein</button></div>
+<p id="status" class="statusline"></p>
 <p class="note">Har A4 page par 15 tags (3×5) aayenge. Dotted lines se kaatein. Old price dene par laal <strong>SALE</strong> badge lagega. Print 100% par karein.</p>
 </div>
-<div class="card"><h2>Price tags ghar par kaise print karein? (guide)</h2>
+<div class="card guide"><h2>Price tags ghar par kaise print karein? (guide)</h2>
 <ol><li>Products ki list paste karein ya Excel dein (name, price, old price, sku).</li>
 <li>PDF banayein — har A4 page par 15 tags, dotted cut lines ke saath.</li>
 <li>Print 100% par karein, kaatein, aur products par lagayein. Barcode scanner se parha jayega.</li></ol>
 <p class="note">Old price dene par <strong>SALE</strong> badge auto lagega. Shop ka naam saved profile se aata hai — pehle <a href="index.html#profile">profile bhar lein</a>.</p>
 <details><summary>Barcode ya QR — kya behtar hai?</summary><p>Dukan ke scanner ke liye barcode; customer ke mobile ke liye QR (link/WhatsApp). Dono option is tool mein hain.</p></details></div>
 </main>
-<footer>Seller Bulk Studio — free price tags, no sign-up.</footer>
+<footer><div class="fbox"><span class="fbrand">Seller Bulk Studio</span><span>— free price tags, no sign-up.</span></div></footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
