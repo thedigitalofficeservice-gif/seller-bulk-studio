@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daraz Image Resizer — bulk Daraz photos 1200×1200, SKU ZIP (free)</title>
+<meta name="description" content="Resize up to 500 product photos to Daraz 1200x1200 or WhatsApp 1080x1080 in one click, rename from Excel SKU list, download ZIP. Free, no sign-up, photos never uploaded.">
+<link rel="stylesheet" href="assets/app.css"></head><body>
+<header class="top"><div class="wrap"><div class="brand">Seller Bulk Studio</div><div class="tagline">Bulk Photos — 500 photos, exact size, SKU ZIP</div>
+<nav class="tabs"><a href="index.html">Home</a><a class="on" href="bulk-photos.html">Bulk Photos</a><a href="shipping-labels.html">Shipping Labels</a><a href="price-tags.html">Price Tags</a><a href="invoice.html">Invoice</a><a href="barcode-qr.html">Barcode / QR</a></nav></div></header>
+<main>
+<p class="privacy"><strong>Privacy:</strong> Your photos never leave this device. Processing aap ke browser mein hoti hai.</p>
+<h1>Bulk Photos — Daraz / WhatsApp exact size</h1>
+<div class="card">
+<div class="drop" id="drop"><strong>Photos yahan drop karein ya click karke select karein</strong><br><span class="mut">JPG, PNG, WebP, HEIC — 500 tak ek saath</span>
+<input type="file" id="fileInput" accept="image/*,.heic,.heif" multiple hidden></div>
+<p id="count" class="mut">0 photos selected</p>
+<div class="row"><div><label>Preset</label><select id="preset">
+<option value="daraz">Daraz 1:1 — 1200×1200 JPEG (~100KB–1MB)</option>
+<option value="whatsapp">WhatsApp catalogue — 1080×1080 JPEG</option>
+<option value="custom">Custom size / KB</option></select></div>
+<div><label>SKU list (Excel/CSV, optional) — photos isi order mein rename hongi</label><input type="file" id="skuFile" accept=".csv,.xlsx,.xls"><small class="src" id="skuStatus"></small></div></div>
+<div class="row"><div><label>Width (px)</label><input id="cw" type="number" value="1200"></div>
+<div><label>Height (px)</label><input id="ch" type="number" value="1200"></div></div>
+<div class="row"><div><label>Min KB (0 = koi min nahi)</label><input id="minKB" type="number" value="100"></div>
+<div><label>Max KB (0 = koi max nahi)</label><input id="maxKB" type="number" value="1024"></div></div>
+<p class="note"><strong>Daraz preset source:</strong> BatchSet Daraz guide (updated Sep 2026, Daraz University guidelines ki reading: 1:1, white background, JPEG/PNG; 1024px+ aur ~100KB–1MB recommended). Kuch sources max 3MB / 5MB kehte hain — sources disagree karte hain. <strong>Upload se pehle Seller Center mein current rules check karein.</strong> Safed background ke liye photo ko white par pad kiya jata hai (crop nahi, product kata nahi jata).</p>
+<p class="check"><input type="checkbox" id="wmOn"><span>Watermark lagayein (shop naam)</span></p>
+<label>Watermark text (khaali = shop profile ka naam)</label><input id="wmText" placeholder="e.g. Ali Traders">
+<p style="margin-top:14px"><button class="btn" id="runBtn" type="button">Process karein</button>
+<button class="btn ghost" id="cancelBtn" type="button" disabled>Cancel</button>
+<button class="btn alt" id="dlBtn" type="button" disabled>ZIP download karein</button>
+<button class="btn ghost" id="clearBtn" type="button">Clear</button></p>
+<progress id="bar" value="0" max="1"></progress>
+<p id="status" class="mut"></p>
+<div class="scroll" id="report"></div>
+</div>
+<div class="card"><h2>Kaise kaam karta hai?</h2><ol>
+<li>Photos select karein (500 tak). Chaahein to Excel/CSV SKU list dein — pehli photo = pehla SKU.</li>
+<li>Preset chunein. Har photo white background par exact size mein hogi, JPEG quality KB band ke andar rakhi jayegi.</li>
+<li>ZIP download karein aur report dekhein (pehle kitna tha, ab kitna hai).</li></ol>
+<p class="mut">Bari batch par progress bar chalega aur Cancel bhi hai — tab freeze nahi hoga. Pehli dafa ke baad tool offline bhi chalta hai.</p></div>
+<div class="card"><h2>Daraz photo reject kyun hoti hai? (guide)</h2>
+<p>Daraz par product photo aam taur par in wajah se reject hoti hai: size 1:1 nahi, background safed nahi, photo dhundli hai, ya file bohat bari/chhoti hai.</p>
+<table><tr><th>Cheez</th><th>Is tool ka preset</th><th>Source</th></tr>
+<tr><td>Shape</td><td>1:1 square, white background (pad — product kata nahi jata)</td><td>BatchSet Daraz guide, updated Sep 2026 (Daraz University guidelines ki reading)</td></tr>
+<tr><td>Size</td><td>1200×1200 px JPEG</td><td>BatchSet preset 1200×1200 (checked 2026-12-05)</td></tr>
+<tr><td>File size</td><td>~100KB–1MB target band</td><td>BatchSet reading: 1024px+ / 100KB–1MB recommended; kuch sources max 3MB/5MB kehte hain — sources disagree karte hain</td></tr></table>
+<p class="note"><strong>Disclaimer:</strong> Marketplace rules badalte rehte hain. Upload se pehle apne Daraz Seller Center mein current image rules zaroor check karein. Ye guide approval ki guarantee nahi deti.</p>
+<details><summary>Ek photo ChatGPT se kar loon to?</summary><p>Ek photo ke liye theek hai — lekin 200 photos ko exact size mein karke SKU naam wali ZIP ChatGPT nahi de sakta (free mein ~3 uploads/day, 20 files/message). Isi liye ye bulk tool hai.</p></details>
+<details><summary>Kya meri photos upload hoti hain?</summary><p>Nahi. Sab processing aap ke browser mein hoti hai; photos device se bahar nahi jati.</p></details></div>
+</main>
+<footer>Seller Bulk Studio — free, no sign-up, unlimited. Presets ke sources upar diye gaye hain; marketplace rules badal sakte hain.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
+<script src="assets/common.js"></script><script src="assets/photos.js"></script>
+</body></html>

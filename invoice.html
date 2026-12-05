@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invoice Generator — free printable invoice PDF | Seller Bulk Studio</title>
+<meta name="description" content="Make a clean invoice PDF from your saved shop profile and item rows. Free, no sign-up, nothing uploaded.">
+<link rel="stylesheet" href="assets/app.css"></head><body>
+<header class="top"><div class="wrap"><div class="brand">Seller Bulk Studio</div><div class="tagline">Invoice Generator — saaf printable invoice</div>
+<nav class="tabs"><a href="index.html">Home</a><a href="bulk-photos.html">Bulk Photos</a><a href="shipping-labels.html">Shipping Labels</a><a href="price-tags.html">Price Tags</a><a class="on" href="invoice.html">Invoice</a><a href="barcode-qr.html">Barcode / QR</a></nav></div></header>
+<main>
+<p class="privacy"><strong>Privacy:</strong> Customer details is device se bahar nahi jati.</p>
+<h1>Invoice Generator</h1>
+<div class="card"><div id="profileBox"></div>
+<div class="row"><div><label>Invoice number</label><input id="invNo" placeholder="INV-1001"></div>
+<div><label>Delivery charges (Rs)</label><input id="delivery" type="number" placeholder="0"></div></div>
+<div class="row"><div><label>Customer name</label><input id="custName"></div>
+<div><label>Customer phone</label><input id="custPhone"></div></div>
+<label>Customer address</label><input id="custAddr">
+<label>Items — har line: Naam, Quantity, Price</label>
+<textarea id="pasteText" placeholder="Cotton Kurta, 2, 1999"></textarea>
+<p><button class="btn ghost" id="sampleBtn" type="button">Sample bhar dein</button>
+<button class="btn" id="buildBtn" type="button">Invoice PDF banayein</button></p>
+<p id="status" class="mut"></p>
+</div>
+</main>
+<footer>Seller Bulk Studio — free invoice, no sign-up.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="assets/common.js"></script><script src="assets/invoice.js"></script>
+</body></html>

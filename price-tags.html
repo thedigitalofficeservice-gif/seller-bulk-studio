@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Price Tag Maker — A4 price tags with barcode/QR & sale badge | Seller Bulk Studio</title>
+<meta name="description" content="Make A4 price tag sheets from a product list or Excel: barcode or QR, cut lines, sale badge and your shop name. Free, no sign-up.">
+<link rel="stylesheet" href="assets/app.css"></head><body>
+<header class="top"><div class="wrap"><div class="brand">Seller Bulk Studio</div><div class="tagline">Price Tags — A4 sheets, barcode/QR, sale badge</div>
+<nav class="tabs"><a href="index.html">Home</a><a href="bulk-photos.html">Bulk Photos</a><a href="shipping-labels.html">Shipping Labels</a><a class="on" href="price-tags.html">Price Tags</a><a href="invoice.html">Invoice</a><a href="barcode-qr.html">Barcode / QR</a></nav></div></header>
+<main>
+<p class="privacy"><strong>Privacy:</strong> Aap ki product list is device se bahar nahi jati.</p>
+<h1>Price Tags — A4 sheets</h1>
+<div class="card"><div id="profileBox"></div>
+<label>Products paste karein — har line: Naam, Price, Old Price (optional), SKU (optional)</label>
+<textarea id="pasteText" placeholder="Cotton Kurta, 1999, 2999, KUR-001"></textarea>
+<p><button class="btn ghost" id="sampleBtn" type="button">Sample bhar dein</button>
+<button class="btn" id="pasteBtn" type="button">Paste se products lein</button></p>
+<label>Ya Excel/CSV dein (columns: name, price, old price, sku)</label>
+<input type="file" id="sheetFile" accept=".csv,.xlsx,.xls">
+<p class="check"><input type="checkbox" id="qrToggle"><span>Barcode ki jagah QR code lagayein</span></p>
+<p id="count" class="mut">0 products</p><div class="scroll" id="preview"></div>
+<p style="margin-top:12px"><button class="btn" id="buildBtn" type="button">Price Tags PDF banayein</button></p>
+<p id="status" class="mut"></p>
+<p class="note">Har A4 page par 15 tags (3×5) aayenge. Dotted lines se kaatein. Old price dene par laal <strong>SALE</strong> badge lagega. Print 100% par karein.</p>
+</div>
+</main>
+<footer>Seller Bulk Studio — free price tags, no sign-up.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="assets/common.js"></script><script src="assets/tags.js"></script>
+</body></html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Barcode & QR Generator — bulk Code-128 / QR sheets | Seller Bulk Studio</title>
+<meta name="description" content="Turn a list of SKUs into a print-ready sheet of Code-128 barcodes or QR codes. Free, no sign-up, works on your device.">
+<link rel="stylesheet" href="assets/app.css"></head><body>
+<header class="top"><div class="wrap"><div class="brand">Seller Bulk Studio</div><div class="tagline">Barcode / QR Generator — bulk sheets</div>
+<nav class="tabs"><a href="index.html">Home</a><a href="bulk-photos.html">Bulk Photos</a><a href="shipping-labels.html">Shipping Labels</a><a href="price-tags.html">Price Tags</a><a href="invoice.html">Invoice</a><a class="on" href="barcode-qr.html">Barcode / QR</a></nav></div></header>
+<main>
+<p class="privacy"><strong>Privacy:</strong> Aap ke codes is device se bahar nahi jate.</p>
+<h1>Barcode / QR Generator</h1>
+<div class="card">
+<label>Codes — har line mein ek code (SKU, number, link…)</label>
+<textarea id="pasteText" placeholder="SKU-001&#10;SKU-002"></textarea>
+<label>Type</label><select id="mode"><option value="barcode">Barcode (Code 128)</option><option value="qr">QR Code</option></select>
+<p><button class="btn ghost" id="sampleBtn" type="button">Sample bhar dein</button>
+<button class="btn ghost" id="previewBtn" type="button">Pehla code preview</button>
+<button class="btn" id="buildBtn" type="button">Sheet PDF banayein</button></p>
+<div id="preview"></div><p id="status" class="mut"></p>
+<p class="note">Barcode scanner se parhne ke liye code saaf aur bara rakhein. QR mein link, WhatsApp number ya SKU — kuch bhi dal sakte hain.</p>
+</div>
+</main>
+<footer>Seller Bulk Studio — free barcode/QR sheets.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="assets/common.js"></script><script src="assets/barcode.js"></script>
+</body></html>

@@ -1,0 +1,43 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seller Bulk Studio — Seller ka roz ka kaam, ek click mein</title>
+<meta name="description" content="Free bulk tools for Daraz & WhatsApp sellers: 500 product photos in exact sizes with SKU ZIP, courier shipping labels with barcode + COD, price tags, invoices and barcodes. No sign-up, no upload — everything runs on your device.">
+<link rel="stylesheet" href="assets/app.css"></head><body>
+<header class="top"><div class="wrap"><div class="brand">Seller Bulk Studio</div><div class="tagline">Seller ka roz ka kaam, ek click mein — free, no sign-up, unlimited</div>
+<nav class="tabs"><a class="on" href="index.html">Home</a><a href="bulk-photos.html">Bulk Photos</a><a href="shipping-labels.html">Shipping Labels</a><a href="price-tags.html">Price Tags</a><a href="invoice.html">Invoice</a><a href="barcode-qr.html">Barcode / QR</a></nav></div></header>
+<main>
+<p class="privacy"><strong>Privacy:</strong> Your photos and customer numbers never leave this device. Sab kaam aap ke mobile/browser ke andar hota hai — kuch bhi server par upload nahi hota.</p>
+<h1>Ek studio, seller ke saare roz ke kaam</h1>
+<p>Daraz ya WhatsApp par bechte hain? 500 product photos ko exact size mein karke SKU-naam wali ZIP, 100 courier labels ek PDF mein, price tags, invoice aur barcodes — sab ek jagah, ek saved shop profile ke saath. ChatGPT ek-ek photo kar sakta hai; ye studio poora batch ek click mein karta hai.</p>
+<div class="grid">
+<div class="tool"><h3>Bulk Photos (500 tak)</h3><p>Daraz 1200×1200 aur WhatsApp 1080×1080 presets, Excel se SKU naam, watermark option, ZIP download + report.</p><a class="btn" href="bulk-photos.html">Photos theek karein</a></div>
+<div class="tool"><h3>Shipping Labels</h3><p>WhatsApp/Daraz order paste karein ya Excel dein — 4×6 thermal aur A4 labels, barcode + bara COD box. Labels sirf hain, courier booking aap khud karenge.</p><a class="btn" href="shipping-labels.html">Labels banayein</a></div>
+<div class="tool"><h3>Price Tags</h3><p>Products ki list se A4 tag sheets — barcode/QR, cut lines, sale badge, shop ka naam.</p><a class="btn" href="price-tags.html">Tags banayein</a></div>
+<div class="tool"><h3>Invoice Generator</h3><p>Saved shop profile se saaf invoice PDF — items, quantity, delivery, grand total.</p><a class="btn" href="invoice.html">Invoice banayein</a></div>
+<div class="tool"><h3>Barcode / QR Generator</h3><p>SKU list se Code-128 barcodes ya QR codes ki print-ready sheet.</p><a class="btn" href="barcode-qr.html">Codes banayein</a></div>
+<div class="tool"><h3>Guides</h3><p><a href="daraz-image-resizer.html">Daraz image size guide</a> · <a href="whatsapp-catalogue-image.html">WhatsApp catalogue size</a> · <a href="shipping-label-generator.html">Courier label guide</a> · <a href="price-tag-maker.html">Price tag guide</a></p></div>
+</div>
+<div class="card" id="profile"><h2>Shop Profile (ek dafa bhar lein)</h2>
+<p class="mut">Ye profile sirf is device par save hoti hai (browser localStorage). Labels, tags aur invoice par yehi naam aayega.</p>
+<div class="row"><div><label>Shop name *</label><input id="shopName" placeholder="e.g. Ali Traders"></div>
+<div><label>Phone / WhatsApp</label><input id="shopPhone" placeholder="0300 1234567"></div></div>
+<div class="row"><div><label>City</label><input id="shopCity" placeholder="Lahore"></div>
+<div><label>Logo text (chhota naam)</label><input id="logoText" placeholder="AT"></div></div>
+<label>Shop address (invoice/labels ke liye)</label><input id="shopAddress" placeholder="Shop address">
+<div class="row"><div><label>Default courier (sirf label par likhne ke liye)</label><input id="courier" placeholder="TCS / Leopards / M&amp;P"></div>
+<div><label>Default paper</label><select id="paper"><option value="4x6">Thermal 4×6</option><option value="a4">A4</option></select></div></div>
+<p style="margin-top:12px"><button class="btn" id="saveProfile" type="button">Profile save karein</button> <span id="profileStatus" class="mut"></span></p>
+</div>
+<div class="card"><h2>Ye studio kyun?</h2>
+<ul>
+<li><strong>500 photos ek batch mein</strong> — dusre free tools 20 par rok dete hain.</li>
+<li><strong>100% private</strong> — photos aur customer numbers device se bahar nahi jate.</li>
+<li><strong>Teeno kaam ek profile se</strong> — photos + labels + tags, alag-alag sites nahi.</li>
+<li><strong>Unlimited free, no sign-up</strong> — koi use-cap nahi.</li>
+</ul>
+<p class="note"><strong>Note:</strong> Marketplace sizes waqt ke saath badalte hain. Har preset ke saath source + date di gayi hai — upload se pehle apne Seller Center mein current rules zaroor check karein. Ye studio approval ki guarantee nahi deta.</p>
+</div>
+</main>
+<footer>Seller Bulk Studio — free seller tools. Labels sirf print ke liye hain; courier booking aur COD payment courier/seller ke darmiyan hai, is site se nahi hoti.</footer>
+<script src="assets/common.js"></script>
+<script>document.addEventListener("DOMContentLoaded",function(){SBS.fillProfileForm();document.getElementById("saveProfile").addEventListener("click",function(){SBS.readProfileForm();document.getElementById("profileStatus").textContent="Save ho gaya ✓ Ab labels/tags/invoice par yehi profile aayegi."})});</script>
+</body></html>

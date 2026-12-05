@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shipping Label Generator — 4×6 & A4 courier labels, barcode + COD (free)</title>
+<meta name="description" content="Paste WhatsApp/Daraz orders or upload Excel to make 4x6 thermal and A4 shipping labels with Code-128 barcode and COD box. Free, no sign-up, customer numbers never uploaded. Labels only — no courier booking.">
+<link rel="stylesheet" href="assets/app.css"></head><body>
+<header class="top"><div class="wrap"><div class="brand">Seller Bulk Studio</div><div class="tagline">Shipping Labels — barcode + COD, 4×6 aur A4</div>
+<nav class="tabs"><a href="index.html">Home</a><a href="bulk-photos.html">Bulk Photos</a><a class="on" href="shipping-labels.html">Shipping Labels</a><a href="price-tags.html">Price Tags</a><a href="invoice.html">Invoice</a><a href="barcode-qr.html">Barcode / QR</a></nav></div></header>
+<main>
+<p class="privacy"><strong>Privacy:</strong> Customer numbers never leave this device. <strong>Note:</strong> Ye tool sirf labels banata hai — courier booking, pickup aur COD payment is site se nahi hoti.</p>
+<h1>Shipping Labels — 4×6 thermal + A4</h1>
+<div class="card"><div id="profileBox"></div>
+<label>Orders paste karein (WhatsApp/Daraz text) — har order ke darmiyan khaali line</label>
+<textarea id="pasteText" placeholder="Name: Ali Raza&#10;Phone: 03001234567&#10;Address: House 12, Street 4, Gulberg&#10;City: Lahore&#10;COD: 2500&#10;Order: ORD-1001"></textarea>
+<p><button class="btn ghost" id="sampleBtn" type="button">Sample bhar dein</button>
+<button class="btn" id="pasteBtn" type="button">Paste se orders lein</button></p>
+<label>Ya Excel/CSV file dein (columns: name, phone, address, city, cod, awb/order)</label>
+<input type="file" id="sheetFile" accept=".csv,.xlsx,.xls">
+<p class="check"><input type="checkbox" id="qrToggle"><span>Har label par QR code bhi lagayein</span></p>
+<p id="count" class="mut">0 orders</p>
+<div class="scroll" id="preview"></div>
+<p style="margin-top:12px"><button class="btn" id="pdf4x6" type="button">4×6 Thermal PDF</button>
+<button class="btn alt" id="pdfA4" type="button">A4 (4 labels/page) PDF</button>
+<button class="btn ghost" id="pdfTest" type="button">Alignment Test Page</button></p>
+<p id="status" class="mut"></p>
+<p class="note"><strong>Print hamesha 100% (Actual Size) par karein</strong> — “Fit to page” band rakhein. Pehle Alignment Test Page print karke 100mm wala box scale se naap lein. Urdu/Roman address jaisa likhenge waisa hi label par aayega.</p>
+</div>
+<div class="card"><h2>Barcode kahan se aata hai?</h2><p>Barcode mein order ka <span class="kbd">AWB / Order ID</span> jata hai; agar wo nahi hai to phone number. Courier ka asal AWB aap ko courier se milega — ye label usi number ko scannable bana deta hai. Booking ka koi dawa nahi kiya jata.</p></div>
+<div class="card"><h2>Courier label kaise banayein? (guide)</h2>
+<ol><li>Orders WhatsApp/Daraz se copy karke paste karein, ya Excel/CSV file dein (name, phone, address, city, cod, awb).</li>
+<li>Thermal printer hai to <strong>4×6 PDF</strong>, aam printer hai to <strong>A4 PDF</strong> chunein.</li>
+<li>Pehle <strong>Alignment Test Page</strong> print karein — scale 100% (Actual Size) par, box bilkul 100mm hona chahiye.</li>
+<li>Labels print karke parcel par lagayein. Courier booking aap apne courier se khud karenge — ye tool sirf label banata hai.</li></ol>
+<p class="note"><strong>Note:</strong> Barcode mein AWB/Order ID jata hai (na ho to phone). Asal AWB courier deta hai. Koi booking ya COD payment is site se nahi hoti.</p>
+<details><summary>Urdu address chalega?</summary><p>Haan — address jaisa likhenge (Urdu ya Roman) waisa hi label par aayega. Lamba address 3 lines tak auto-fit hota hai.</p></details></div>
+</main>
+<footer>Seller Bulk Studio — labels only, no courier booking. Print at 100%.</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="assets/common.js"></script><script src="assets/labels.js"></script>
+</body></html>
