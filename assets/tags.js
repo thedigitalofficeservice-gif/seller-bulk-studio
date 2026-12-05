@@ -15,9 +15,8 @@ async function build(){
     if(i>0&&k===0)doc.addPage();
     var x=mx+(k%cols)*(tw+gx),y=my+Math.floor(k/cols)*(th+gy);
     doc.setDrawColor(120);doc.setLineDashPattern([2,2],0);doc.rect(x,y,tw,th);doc.setLineDashPattern([],0);
-    doc.setFont("helvetica","bold");doc.setFontSize(8);doc.text((p.shopName||"Shop").slice(0,26),x+3,y+6);
-    doc.setFontSize(10);var nm=doc.splitTextToSize(pr.name||"Product",tw-6);doc.text(nm.slice(0,2),x+3,y+12);
-    var yy=y+12+5*nm.slice(0,2).length;
+    S.pdfText(doc,(p.shopName||"Shop").slice(0,26),x+3,y+6,tw-6,8,true,1);
+    var yy=y+12+S.pdfText(doc,pr.name||"Product",x+3,y+12,tw-6,10,false,2);
     if(pr.old){doc.setFont("helvetica","normal");doc.setFontSize(9);doc.setTextColor(150);doc.text("Rs "+pr.old,x+3,yy+5);doc.setTextColor(0)}
     doc.setFont("helvetica","bold");doc.setFontSize(16);doc.text("Rs "+(pr.price||"—"),x+3,yy+13);
     if(pr.old&&pr.price&&Number(pr.old)>Number(pr.price)){doc.setFontSize(8);doc.setFillColor(220,40,40);doc.setTextColor(255);doc.rect(x+tw-17,y+2,15,7,"F");doc.text("SALE",x+tw-14.5,y+7);doc.setTextColor(0)}

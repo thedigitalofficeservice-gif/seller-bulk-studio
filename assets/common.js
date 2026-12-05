@@ -58,5 +58,43 @@ function profileSummaryHTML(){
   if(!p.shopName)return '<p class="mut">Shop profile abhi khaali hai. <a href="index.html#profile">Pehle profile bhar lein</a> — labels, tags aur invoice par yehi naam aayega.</p>';
   return '<p><strong>'+esc(p.shopName)+'</strong>'+(p.shopPhone?' · '+esc(p.shopPhone):'')+(p.shopCity?' · '+esc(p.shopCity):'')+' <a href="index.html#profile">(profile badlein)</a></p>';
 }
-window.SBS={loadProfile:loadProfile,saveProfile:saveProfile,$:$,esc:esc,fmtKB:fmtKB,downloadBlob:downloadBlob,parseCSV:parseCSV,rowsToObjects:rowsToObjects,readSheetFile:readSheetFile,pick:pick,safeName:safeName,fillProfileForm:fillProfileForm,readProfileForm:readProfileForm,profileSummaryHTML:profileSummaryHTML};
+/* Urdu/Arabic-script PDF text: jsPDF built-in fonts are Latin-only, so Urdu lines are
+   drawn on a canvas (browser shapes them correctly) and embedded as an image. */
+function hasUrdu(s){return /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/.test(String(s||""))}
+function textImage(text,wMM,pt,bold,maxLines){
+  try{
+    var pxPerMM=8,fontPx=Math.max(10,pt*0.3528*pxPerMM),W=Math.round(wMM*pxPerMM);
+    var c=document.createElement("canvas");c.width=W;c.height=10;
+    var ctx=c.getContext("2d");
+    var font=(bold?"700 ":"400 ")+fontPx+'px "Noto Nastaliq Urdu","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif';
+    ctx.font=font;
+    var words=String(text||"").split(/\s+/).filter(Boolean),lines=[],cur="";
+    words.forEach(function(wd){
+      var t=cur?cur+" "+wd:wd;
+      if(ctx.measureText(t).width<=W-8||!cur)cur=t;else{lines.push(cur);cur=wd}
+    });
+    if(cur)lines.push(cur);
+    lines=lines.slice(0,maxLines||3);
+    if(!lines.length)return null;
+    var lineH=fontPx*1.9;
+    c.height=Math.ceil(lineH*lines.length+fontPx*0.3);
+    ctx=c.getContext("2d");ctx.font=font;ctx.fillStyle="#000";
+    ctx.direction="rtl";ctx.textAlign="right";ctx.textBaseline="middle";
+    lines.forEach(function(l,i){ctx.fillText(l,W-4,lineH*i+lineH*0.55)});
+    return{url:c.toDataURL("image/png"),hMM:c.height/pxPerMM};
+  }catch(e){return null}
+}
+/* Draw text at baseline y; returns mm advance. Latin → helvetica, Urdu → canvas image. */
+function pdfText(doc,text,x,y,wMM,pt,bold,maxLines){
+  text=String(text==null?"":text);
+  if(hasUrdu(text)){
+    var img=textImage(text,wMM,pt,bold,maxLines||3);
+    if(img){try{doc.addImage(img.url,"PNG",x,y-pt*0.30,wMM,img.hMM);return img.hMM+pt*0.12}catch(e){}}
+  }
+  doc.setFont("helvetica",bold?"bold":"normal");doc.setFontSize(pt);
+  var lines=doc.splitTextToSize(text,wMM).slice(0,maxLines||99);
+  doc.text(lines,x,y);
+  return lines.length*pt*0.45;
+}
+window.SBS={loadProfile:loadProfile,saveProfile:saveProfile,$:$,esc:esc,fmtKB:fmtKB,downloadBlob:downloadBlob,parseCSV:parseCSV,rowsToObjects:rowsToObjects,readSheetFile:readSheetFile,pick:pick,safeName:safeName,fillProfileForm:fillProfileForm,readProfileForm:readProfileForm,profileSummaryHTML:profileSummaryHTML,hasUrdu:hasUrdu,pdfText:pdfText};
 })();

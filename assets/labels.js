@@ -54,17 +54,13 @@ function qrDataURL(value){
 function drawLabel(doc,x,y,w,h,o,p,bc,qr){
   doc.setDrawColor(0);doc.setLineWidth(0.4);doc.rect(x,y,w,h);
   var cx=x+4,cy=y+6;
-  doc.setFont("helvetica","bold");doc.setFontSize(11);
-  doc.text((p.shopName||"Shop").slice(0,34),cx,cy);cy+=4.2;
-  doc.setFont("helvetica","normal");doc.setFontSize(8);
+  cy+=S.pdfText(doc,(p.shopName||"Shop").slice(0,34),cx,cy,w-8,11,true,1)+0.6;
   var from=[p.shopPhone,p.shopCity].filter(Boolean).join(" · ");
-  if(from){doc.text(from.slice(0,44),cx,cy);cy+=4}
+  if(from){cy+=S.pdfText(doc,from.slice(0,44),cx,cy,w-8,8,false,1)+0.4}
   doc.setFont("helvetica","bold");doc.setFontSize(10);doc.text("TO:",cx,cy);cy+=4.6;
-  doc.setFontSize(11);doc.text((o.name||"—").slice(0,30),cx,cy);cy+=4.6;
-  doc.setFont("helvetica","normal");doc.setFontSize(9);
-  var addr=doc.splitTextToSize((o.address||"")+(o.city?" — "+o.city:""),w-8);
-  doc.text(addr.slice(0,3),cx,cy);cy+=4.2*addr.slice(0,3).length+1;
-  if(o.phone){doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text(o.phone,cx,cy);cy+=5}
+  cy+=S.pdfText(doc,(o.name||"—").slice(0,30),cx,cy,w-8,11,true,1)+0.6;
+  cy+=S.pdfText(doc,(o.address||"")+(o.city?" — "+o.city:""),cx,cy,w-8,9,false,3)+1;
+  if(o.phone){cy+=S.pdfText(doc,o.phone,cx,cy,w-8,11,true,1)+0.8}
   if(o.cod){doc.setFont("helvetica","bold");doc.setFontSize(15);doc.text("COD: Rs "+String(o.cod).replace(/[^0-9.]/g,""),cx,cy);cy+=6}
   if(bc){try{doc.addImage(bc,"PNG",cx,Math.min(cy,y+h-20),Math.min(w-8,62),16)}catch(e){}}
   if(qr){try{doc.addImage(qr,"PNG",x+w-24,y+h-24,20,20)}catch(e){}}

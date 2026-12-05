@@ -15,7 +15,7 @@ async function build(){
     if(x+w>198){x=12;y+=h+10}
     if(y+h>285){doc.addPage();x=12;y=16}
     if(img)try{doc.addImage(img,"PNG",x,y,w,h)}catch(e){}
-    doc.setFont("helvetica","normal");doc.setFontSize(8);doc.text(lines[i].slice(0,30),x,y+h+4);
+    S.pdfText(doc,lines[i].slice(0,30),x,y+h+4,w,8,false,1);
     x+=w+8;
   }
   doc.save(mode==="qr"?"qr-codes.pdf":"barcodes.pdf");
