@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WhatsApp Order — chat order paste karein, label + invoice + confirmation summary | Seller Bulk Studio</title>
+<meta name="description" content="Paste a WhatsApp chat order and get a shipping label PDF, invoice PDF and a copy-ready order confirmation summary to send back in chat. Free, no sign-up, customer details never uploaded. Labels only — no courier booking.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230a9d6e'/%3E%3Cpath d='M5 8h14M5 12h14M5 16h9' stroke='white' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css"></head><body>
+<header class="top"><div class="wrap">
+<div class="brandrow">
+<div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div>
+<div><div class="brand">Seller Bulk <span class="hl">Studio</span></div><div class="tagline">WhatsApp Order — chat se label, invoice aur summary</div></div>
+<div class="badges">
+<span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>100% Free</span>
+<span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg>No Sign-up</span>
+<span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg>Private — on-device</span>
+</div></div>
+<nav class="tabs"><a href="index.html">Home</a><a href="bulk-photos.html">Bulk Photos</a><a href="shipping-labels.html">Shipping Labels</a><a class="on" href="whatsapp-order.html">WhatsApp Order</a><a href="price-tags.html">Price Tags</a><a href="invoice.html">Invoice</a><a href="barcode-qr.html">Barcode / QR</a></nav>
+</div></header>
+<main>
+<p class="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg><span><strong>Privacy:</strong> Order aur customer number is device se bahar nahi jata — sab kuch browser ke andar banta hai. <strong>Note:</strong> Ye tool sirf label/invoice/summary banata hai — courier booking, pickup aur COD payment is site se nahi hoti.</span></p>
+<h1>WhatsApp Order — chat paste karein, kaam ho gaya</h1>
+<p class="mut">WhatsApp Business ke order tools band ho gaye hain, ab order chat mein confirm hota hai. Customer ka chat wala order yahan paste karein — tool naam, phone, address, items aur total khud nikaal lega. Phir ek click mein <strong>shipping label</strong>, <strong>invoice</strong> aur customer ko bhejne wali <strong>confirmation summary</strong> tayyar.</p>
+<div class="stepbar">
+<div class="sb"><span class="n">1</span>Chat order paste karein</div>
+<div class="sb"><span class="n">2</span>Details check / theek karein</div>
+<div class="sb"><span class="n">3</span>Label · Invoice · Summary</div>
+</div>
+<div class="card"><div id="profileBox" class="profilebox"></div>
+<label>WhatsApp chat order paste karein <span class="hint">— Roman Urdu, English ya Urdu script, jaisa customer ne bheja. Zyada orders hon to darmiyan mein <span class="kbd">---</span> laga dein.</span></label>
+<textarea id="pasteText" style="min-height:170px" placeholder="Mera naam Ali Raza hai&#10;2 Cotton Kurta chahiye, price 1999 each&#10;Delivery charges 250&#10;Total 4248&#10;Address: House 12, Street 4, Gulberg&#10;City: Lahore&#10;Phone: 0300-1234567"></textarea>
+<div class="btnrow"><button class="btn ghost" id="sampleBtn" type="button">Sample order try karein</button>
+<button class="btn" id="pasteBtn" type="button">Order parhein →</button></div>
+</div>
+<div class="card" id="checkCard"><h2>Details check karein <span class="mut" style="font-weight:600;font-size:14px">(peelay khaanay khaali hain — bhar lein)</span></h2>
+<div class="btnrow" id="orderTabs" style="display:none"></div>
+<div class="row"><div><label>Customer name</label><input id="fName"></div>
+<div><label>Phone / WhatsApp</label><input id="fPhone"></div></div>
+<label>Address</label><input id="fAddress">
+<div class="row"><div><label>City</label><input id="fCity"></div>
+<div><label>Order ID / AWB <span class="hint">(optional, barcode ke liye)</span></label><input id="fAwb" placeholder="ORD-1001"></div></div>
+<label>Items <span class="hint">— har line: Naam, Quantity, Price</span></label>
+<textarea id="fItems" placeholder="Cotton Kurta, 2, 1999"></textarea>
+<div class="row"><div><label>Delivery charges (Rs)</label><input id="fDelivery" type="number" placeholder="0"></div>
+<div><label>Total / COD (Rs)</label><input id="fTotal" type="number" placeholder="0"></div></div>
+<p id="notesLine" class="note" style="display:none"></p>
+<h2 style="margin-top:20px">Ab ye teen cheezein banayein</h2>
+<div class="btnrow"><button class="btn" id="label4x6" type="button">🖨 Shipping Label 4×6 PDF</button>
+<button class="btn alt" id="labelA4" type="button">Label A4 PDF</button>
+<button class="btn amber" id="invoiceBtn" type="button">🧾 Invoice PDF</button></div>
+<label>Order confirmation summary <span class="hint">— copy karke WhatsApp chat mein customer ko bhej dein</span></label>
+<textarea id="summaryText" style="min-height:210px" readonly></textarea>
+<div class="btnrow"><button class="btn" id="copyBtn" type="button">📋 Summary copy karein</button></div>
+<p id="status" class="statusline"></p>
+<p class="note"><strong>Print hamesha 100% (Actual Size) par karein</strong> — “Fit to page” band rakhein. Urdu/Roman naam aur address jaisa likhenge waisa hi label aur invoice par aayega. Zyada orders paste kiye hon to label PDF mein sab orders aayenge; invoice aur summary selected order ki banti hai.</p>
+</div>
+</main>
+<footer><div class="fbox"><span class="fbrand">Seller Bulk Studio</span><span>— WhatsApp order se label, invoice aur summary. Labels sirf print ke liye hain; courier booking is site se nahi hoti.</span></div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
+<script src="assets/common.js"></script><script src="assets/whatsapp-order.js"></script>
+</body></html>

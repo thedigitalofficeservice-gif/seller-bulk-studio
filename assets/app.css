@@ -179,3 +179,6 @@ details p{color:var(--mut);font-size:14px}
   .card{padding:16px}
 }
 @media (prefers-reduced-motion: reduce){*{transition:none!important}html{scroll-behavior:auto}}
+
+/* WhatsApp order: empty fields highlighted for seller to fill */
+input.missing,textarea.missing{border-color:#f59e0b!important;background:#fff6e3}
