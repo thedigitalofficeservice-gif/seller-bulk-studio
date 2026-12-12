@@ -65,16 +65,17 @@ function renderPreview(){
   if(!rows.length&&!$("custName").value.trim()){
     box.innerHTML='<div class="empty">Items likhein — invoice ka preview aur total yahan live dikhega.</div>';return}
   var h=S.errBoxHTML(v.errors,"Ye ghaltiyan theek karein, phir invoice banega:");
-  h+='<div class="invprev"><div class="invhead"><div><b>'+S.esc(p.shopName||"Shop")+'</b>'+(p.shopCity?'<br><span class="mut">'+S.esc(p.shopCity)+'</span>':"")+'</div><div class="invno">'+S.esc($("invNo").value.trim()||nextInvoiceNo(true))+'</div></div>';
+  var shopLines=[p.shopAddress,p.shopCity,p.shopPhone].filter(Boolean).map(function(l){return S.esc(l)}).join("<br>");
+  h+='<div class="invprev"><div class="invhead"><div><b>'+S.esc(p.shopName||"Shop")+'</b>'+(shopLines?'<br><span class="mut">'+shopLines+'</span>':"")+'</div><div class="invno">'+S.esc($("invNo").value.trim()||nextInvoiceNo(true))+'</div></div>';
   var cust=$("custName").value.trim();
-  if(cust)h+='<p class="mut" style="margin:6px 0">Bill To: <b style="color:var(--ink)">'+S.esc(cust)+'</b>'+($("custPhone").value.trim()?" · "+S.esc($("custPhone").value.trim()):"")+'</p>';
-  h+="<table><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr>";
+  if(cust)h+='<p class="mut" style="margin:6px 0">Bill To: <b style="color:var(--ink)">'+S.esc(cust)+'</b>'+($("custPhone").value.trim()?" · "+S.esc($("custPhone").value.trim()):"")+($("custAddr").value.trim()?'<br>'+S.esc($("custAddr").value.trim()):"")+'</p>';
+  h+='<table class="rtable"><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr>';
   rows.forEach(function(r,i){
     var bad=v.items.badCells[i]||{};
-    function td(field,val){return '<td'+(bad[field]?' class="badcell"':"")+">"+S.esc(val)+"</td>"}
-    h+='<tr'+(v.items.rowErrors[i]?' class="badrow"':"")+">"+td("name",r.name)+td("qty",r.qtyRaw)+
-      td("price",isNaN(r.price)?r.priceRaw:"Rs "+r.price.toLocaleString("en-PK"))+
-      "<td>"+(isNaN(r.total)?"—":"Rs "+r.total.toLocaleString("en-PK"))+"</td></tr>"});
+    function td(field,label,val){return '<td data-l="'+label+'"'+(bad[field]?' class="badcell"':"")+">"+S.esc(val)+"</td>"}
+    h+='<tr'+(v.items.rowErrors[i]?' class="badrow"':"")+">"+td("name","Item",r.name)+td("qty","Qty",r.qtyRaw)+
+      td("price","Price",isNaN(r.price)?r.priceRaw:"Rs "+r.price.toLocaleString("en-PK"))+
+      '<td data-l="Total">'+(isNaN(r.total)?"—":"Rs "+r.total.toLocaleString("en-PK"))+"</td></tr>"});
   h+="</table>";
   if(v.ok){
     h+='<div class="invtot"><span>Subtotal <b>Rs '+v.subtotal.toLocaleString("en-PK")+'</b></span>';

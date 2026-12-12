@@ -43,7 +43,7 @@ function addFiles(list){
   }
   var capped=false;
   if(files.length>500){files=files.slice(0,500);capped=true}
-  renderList();
+  renderList();skuWarn();
   if(rejected.length){
     S.setStatus($("status"),"Ye file(s) photo nahi hain, nahi li gayi: "+rejected.slice(0,4).join(", ")+(rejected.length>4?" (aur "+(rejected.length-4)+")":"")+" — sirf JPG, PNG, WebP ya HEIC photos dein."+(added?" "+S.plural(added,"photo","photos")+" add ho gayi.":""),true);
   }else if(capped){
@@ -181,9 +181,26 @@ async function run(){
   $("dlBtn").disabled=false;
   S.setStatus($("status"),"Tayyar! "+S.plural(report.filter(function(r){return r.cls!=="fail"}).length,"photo","photos")+" ZIP mein "+(report.filter(function(r){return r.cls!=="fail"}).length===1?"hai":"hain")+" ("+S.fmtKB(zipBlob.size)+"). Download dabayein.",false);
 }
+function skuWarn(){
+  var box=$("skuWarn");if(!box)return;
+  if(!skuList.length||!files.length){box.innerHTML="";return}
+  if(skuList.length<files.length){
+    var left=files.slice(skuList.length);
+    var names=left.slice(0,5).map(function(f){return f.name}).join(", ");
+    box.innerHTML='<div class="warnbox" role="alert"><b>⚠ SKU kam hain:</b> SKU sirf '+skuList.length+' hain, photos '+files.length+' hain. Photo '+(skuList.length+1)+' se aage wali '+S.plural(left.length,"photo","photos")+' purane naam par '+(left.length===1?"rahegi":"rahengi")+': '+S.esc(names)+(left.length>5?" (aur "+(left.length-5)+")":"")+'. Zyada SKU dein ya yehi theek hai to Process karein.</div>';
+  }else if(skuList.length>files.length){
+    box.innerHTML='<div class="warnbox" role="alert"><b>⚠ SKU zyada hain:</b> SKU '+skuList.length+' hain, photos '+files.length+' hain — aakhri '+S.plural(skuList.length-files.length,"SKU","SKU")+' istemal nahi '+(skuList.length-files.length===1?"hoga":"hongay")+'.</div>';
+  }else box.innerHTML="";
+}
+function invalidateZip(msg){
+  if(!window._sbsZip)return;
+  window._sbsZip=null;$("dlBtn").disabled=true;
+  $("report").innerHTML='<div class="empty">Settings badal gayi hain — purana result hata diya hai. Dobara Process karein, phir naya ZIP download hoga.</div>';
+  if(msg)S.setStatus($("status"),msg,true);
+}
 function renderReport(report){
-  var html="<table><tr><th>Photo</th><th>Naya naam</th><th>Pehle</th><th>Ab</th><th>Size</th><th>Status</th></tr>";
-  report.forEach(function(r){html+="<tr><td>"+S.esc(r.file)+"</td><td>"+S.esc(r.out)+"</td><td>"+S.fmtKB(r.old)+"</td><td>"+(r.nw?S.fmtKB(r.nw):"—")+"</td><td>"+S.esc(r.dim)+"</td><td><span class=\"stpill "+(r.cls||"ok")+"\">"+S.esc(r.status)+"</span></td></tr>"});
+  var html='<table class="rtable"><tr><th>Photo</th><th>Naya naam</th><th>Pehle</th><th>Ab</th><th>Size</th><th>Status</th></tr>';
+  report.forEach(function(r){html+='<tr><td data-l="Photo">'+S.esc(r.file)+'</td><td data-l="Naya naam">'+S.esc(r.out)+'</td><td data-l="Pehle">'+S.fmtKB(r.old)+'</td><td data-l="Ab">'+(r.nw?S.fmtKB(r.nw):"—")+'</td><td data-l="Size">'+S.esc(r.dim)+'</td><td data-l="Status"><span class="stpill '+(r.cls||"ok")+'">'+S.esc(r.status)+"</span></td></tr>"});
   $("report").innerHTML=html+"</table>";
 }
 function init(){
@@ -194,18 +211,19 @@ function init(){
   ["dragover","dragenter"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("drag")})});
   ["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("drag")})});
   drop.addEventListener("drop",function(e){addFiles(e.dataTransfer.files)});
-  $("preset").addEventListener("change",syncPresetUI);syncPresetUI();syncPresetNote();
+  $("preset").addEventListener("change",function(){syncPresetUI();invalidateZip("Preset badal gaya — purana ZIP hata diya hai taake ghalat size download na ho. Dobara Process karein.")});syncPresetUI();syncPresetNote();
   var pre=new URLSearchParams(location.search).get("preset");
   if(pre&&PRESETS[pre]){$("preset").value=pre;syncPresetUI()}
   $("skuFile").addEventListener("change",function(){
     var f=$("skuFile").files[0];if(!f)return;
-    S.readSheetFile(f,function(items,headers,err){
+    S.readSheetRows(f,function(rows,err){
       $("skuFile").value="";
-      if(err||!items){$("skuStatus").textContent=(err?err.message:"SKU file parhi nahi gayi.")+" Purani SKU list waisi hi hai.";return}
-      var list=items.map(function(o){return S.pick(o,["sku","code","item code","product code","name"])||Object.values(o)[0]||""}).filter(Boolean);
-      if(!list.length){$("skuStatus").textContent="“"+f.name+"” mein koi SKU nahi mila — pehle column mein SKU likhein (header: sku). Purani SKU list waisi hi hai.";return}
+      if(err||!rows){$("skuStatus").textContent=(err?err.message:"SKU file parhi nahi gayi.")+" Purani SKU list waisi hi hai.";return}
+      var list=S.extractSkuList(rows);
+      if(!list.length){$("skuStatus").textContent="“"+f.name+"” mein koi SKU nahi mila — pehle column mein SKU likhein. Purani SKU list waisi hi hai.";return}
       skuList=list;
-      $("skuStatus").textContent=S.plural(skuList.length,"SKU","SKU")+" "+(skuList.length===1?"mila":"milay")+" — photos isi order mein rename hongi.";
+      $("skuStatus").textContent=S.plural(skuList.length,"SKU","SKU")+" "+(skuList.length===1?"mila":"milay")+" ("+skuList[0]+" se shuru) — photos isi order mein rename hongi.";
+      skuWarn();
     });
   });
   $("runBtn").addEventListener("click",run);
@@ -217,10 +235,10 @@ function init(){
     $("skuFile").value="";$("skuStatus").textContent="";
     var fp=$("skuFile").closest(".filepick");if(fp){var nm=fp.querySelector(".fpname");if(nm)nm.textContent="Koi file nahi chuni"}
     $("report").innerHTML="";var bar=$("bar");bar.max=1;bar.value=0;
-    syncPresetUI();renderList();
+    syncPresetUI();renderList();skuWarn();
     S.setStatus($("status"),"Sab clear ho gaya — photos, SKU list aur purani ZIP hata di gayi.",false);
   });
-  ["cw","ch","minKB","maxKB"].forEach(function(id){$(id).addEventListener("input",function(){validateCustom(false)})});
+  ["cw","ch","minKB","maxKB"].forEach(function(id){$(id).addEventListener("input",function(){validateCustom(false);invalidateZip("Size/KB badal gaya — purana ZIP hata diya hai. Dobara Process karein.")})});
   var tpl=$("templateBtn");
   if(tpl)tpl.addEventListener("click",function(){
     S.downloadBlob(new Blob(["sku\nSHOE-001\nWATCH-002\n"],{type:"text/csv"}),"sku-list-template.csv");

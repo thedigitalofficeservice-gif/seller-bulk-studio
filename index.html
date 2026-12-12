@@ -21,13 +21,55 @@
 <section class="hero">
 <span class="kicker">Daraz &amp; WhatsApp sellers ke liye</span>
 <h1>Seller ka roz ka kaam, <span class="hl">ek click mein</span></h1>
-<p>500 product photos exact size mein SKU-naam wali ZIP, 100 courier labels ek PDF mein, price tags, invoice aur barcodes — sab ek jagah, ek saved shop profile ke saath. ChatGPT ek-ek photo kar sakta hai; ye studio poora batch ek click mein karta hai.</p>
+<p class="herolong">500 product photos exact size mein SKU-naam wali ZIP, 100 courier labels ek PDF mein, price tags, invoice aur barcodes — sab ek jagah, ek saved shop profile ke saath. ChatGPT ek-ek photo kar sakta hai; ye studio poora batch ek click mein karta hai.</p>
+<p class="heroshort">Photos, labels, tags, invoice — sab ek click mein, bilkul free.</p>
 <div class="cta"><a class="btn" href="bulk-photos.html">Photos theek karein →</a><a class="btn amber" href="shipping-labels.html">Labels banayein →</a></div>
+<nav class="quickgrid" aria-label="Tools">
+<a href="bulk-photos.html"><b>Bulk Photos</b><span>500 photos · ZIP</span></a>
+<a href="whatsapp-order.html"><b>WhatsApp Order</b><span>Chat se label</span></a>
+<a href="shipping-labels.html"><b>Shipping Labels</b><span>Barcode + COD</span></a>
+<a href="price-tags.html"><b>Price Tags</b><span>A4 sheets</span></a>
+<a href="invoice.html"><b>Invoice</b><span>PDF banayein</span></a>
+<a href="barcode-qr.html"><b>Barcode / QR</b><span>Code sheet</span></a>
+</nav>
+</section>
+
+<div class="card profilecard" id="profile"><h2>Shop Profile <span class="mut" style="font-weight:600;font-size:14px">(Step 1 — ek dafa bhar lein)</span></h2>
+<p class="mut">Sirf is device par save hoti hai. Labels, tags aur invoice par yehi naam aayega.</p>
+<div class="row3"><div><label for="shopName">Shop name *</label><input id="shopName" placeholder="e.g. Ali Traders"></div>
+<div><label for="shopPhone">Phone / WhatsApp</label><input id="shopPhone" placeholder="0300 1234567"></div>
+<div><label for="shopCity">City</label><input id="shopCity" placeholder="Lahore"></div></div>
+<details class="profilemore"><summary>Zyada options (logo, address, courier, paper)</summary>
+<div class="row"><div><label for="logoText">Logo text (chhota naam)</label><input id="logoText" placeholder="AT"></div>
+<div><label for="courier">Default courier (sirf label par likhne ke liye)</label><input id="courier" placeholder="TCS / Leopards / M&amp;P"></div></div>
+<label for="shopAddress">Shop address (invoice/labels ke liye)</label><input id="shopAddress" placeholder="Shop address">
+<label for="paper">Default paper</label><select id="paper"><option value="4x6">Thermal 4×6</option><option value="a4">A4</option></select>
+</details>
+<p class="btnrow"><button class="btn" id="saveProfile" type="button">Profile save karein</button><button class="btn ghost" id="resetProfile" type="button">Profile delete/reset karein</button></p>
+<p id="profileStatus" class="statusline"></p>
+</div>
+
+
+<section class="band"><div class="sectiontitle"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></div><h2>Tools — jo kaam hai, wahi kholein</h2></div>
+<div class="grid">
+<div class="tool"><div class="ic em"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M3 17l5-4 4 3 3-2 6 4"/></svg></div><div class="meta">Photos · ZIP</div><h3>Bulk Photos (500 tak)</h3><p>Daraz 1200×1200 aur WhatsApp 1080×1080 presets, Excel se SKU naam, watermark option, ZIP download + report.</p><ul class="feat"><li>500 photos ek batch mein</li><li>Excel se SKU naam auto</li><li>Photo preview + report</li></ul><div class="chips"><span class="chip free">Free</span><span class="chip">No sign-up</span><span class="chip">Private</span></div><a class="btn" href="bulk-photos.html">Open tool →</a></div>
+<div class="tool"><div class="ic am"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></div><div class="meta">Courier · PDF</div><h3>Shipping Labels</h3><p>WhatsApp/Daraz order paste karein ya Excel dein — 4×6 thermal aur A4 labels, barcode + bara COD box. Labels sirf hain, courier booking aap khud karenge.</p><ul class="feat"><li>100 labels ek PDF mein</li><li>Barcode + bara COD box</li><li>Urdu address support</li></ul><div class="chips"><span class="chip free">Free</span><span class="chip">4×6 + A4</span><span class="chip">Private</span></div><a class="btn amber" href="shipping-labels.html">Open tool →</a></div>
+<div class="tool"><div class="ic em"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11.5a8.5 8.5 0 01-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1121 11.5z"/><path d="M8.5 10.5h7M8.5 13.5h4"/></svg></div><div class="meta">Chat order · Label + Invoice</div><h3>WhatsApp Order</h3><p>Customer ka chat wala order paste karein — naam, phone, address, items aur total khud nikal aayega. Shipping label, invoice aur customer ko bhejne wali confirmation summary ek click mein.</p><ul class="feat"><li>Chat order khud parhta hai</li><li>Label + invoice + summary</li><li>Roman Urdu / Urdu script</li></ul><div class="chips"><span class="chip free">Free</span><span class="chip">No sign-up</span><span class="chip">Private</span></div><a class="btn" href="whatsapp-order.html">Open tool →</a></div>
+<div class="tool"><div class="ic bl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 4a1 1 0 011-1h8l9 9-8 8-9-9z"/><circle cx="8" cy="8" r="1.8"/></svg></div><div class="meta">A4 sheets · Print</div><h3>Price Tags</h3><p>Products ki list se A4 tag sheets — barcode/QR, cut lines, sale badge, shop ka naam.</p><ul class="feat"><li>15 tags har A4 page par</li><li>Old price par SALE badge</li><li>Barcode ya QR</li></ul><div class="chips"><span class="chip free">Free</span><span class="chip">Print-ready</span></div><a class="btn alt" href="price-tags.html">Open tool →</a></div>
+<div class="tool"><div class="ic em"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/></svg></div><div class="meta">PDF · Profile se</div><h3>Invoice Generator</h3><p>Saved shop profile se saaf invoice PDF — items, quantity, delivery, grand total.</p><ul class="feat"><li>Live total + preview</li><li>Saved shop profile se</li><li>Saaf print PDF</li></ul><div class="chips"><span class="chip free">Free</span><span class="chip">Private</span></div><a class="btn" href="invoice.html">Open tool →</a></div>
+<div class="tool"><div class="ic am"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6v12M8 6v12M11 6v12M15 6v12M17.5 6v12M20 6v12"/></svg></div><div class="meta">Code-128 · QR</div><h3>Barcode / QR Generator</h3><p>SKU list se Code-128 barcodes ya QR codes ki print-ready sheet.</p><ul class="feat"><li>Poori list ek sheet mein</li><li>Sab codes ka preview</li><li>Scanner-ready size</li></ul><div class="chips"><span class="chip free">Free</span><span class="chip">Code-128 + QR</span></div><a class="btn amber" href="barcode-qr.html">Open tool →</a></div>
+<div class="tool"><div class="ic bl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V4a1 1 0 00-1-1H6.5A2.5 2.5 0 004 5.5z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg></div><div class="meta">Guides · Sizes</div><h3>Guides</h3><p><a href="daraz-image-resizer.html#guide">Daraz image size — tool + guide</a> · <a href="whatsapp-catalogue-image.html#guide">WhatsApp catalogue size — tool + guide</a> · <a href="shipping-label-generator.html#guide">Courier label — tool + guide</a> · <a href="price-tag-maker.html#guide">Price tag — tool + guide</a></p><a class="btn alt" href="daraz-image-resizer.html#guide">Guide parhein →</a></div>
+</div>
+
+</section>
+
+
+<section class="band alt exampleband"><div class="sectiontitle"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M3 17l5-4 4 3 3-2 6 4"/></svg></div><h2>Example — aisa banta hai</h2></div>
 <div class="heromock"><div class="floatbadge">✓ ZIP tayyar — 500 photos</div><div class="mockcard">
 <div class="mhead"><span class="dot" style="background:#f87171"></span><span class="dot" style="background:#fbbf24"></span><span class="dot" style="background:#34d399"></span>&nbsp;Seller Bulk Studio</div>
 <div class="mocktiles"><i></i><i></i><i></i></div>
 <div class="mocklabel"><b>Ali Raza — Lahore</b><br><span class="cod">COD: Rs 4,248</span><div class="mockbars"></div></div>
-<div class="mockrow"><span class="mockchip">Label PDF ✓</span><span class="mockchip am">Invoice ✓</span><span class="mockchip bl">Summary copy ✓</span></div>
+<div class="mockrow"><a class="mockchip" href="whatsapp-order.html">Label PDF ✓</a><a class="mockchip am" href="whatsapp-order.html">Invoice ✓</a><a class="mockchip bl" href="whatsapp-order.html">Summary copy ✓</a></div>
 </div></div>
 <div class="trust">
 <div class="t"><b>500 photos</b><span>ek batch mein, exact size</span></div>
@@ -40,18 +82,8 @@
 
 <p class="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg><span><strong>Privacy:</strong> Your photos and customer numbers never leave this device. Sab kaam aap ke mobile/browser ke andar hota hai — kuch bhi server par upload nahi hota.</span></p>
 
-<section class="band"><div class="sectiontitle"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></div><h2>Tools — jo kaam hai, wahi kholein</h2></div>
-<div class="grid">
-<div class="tool"><div class="ic em"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M3 17l5-4 4 3 3-2 6 4"/></svg></div><div class="meta">Photos · ZIP</div><h3>Bulk Photos (500 tak)</h3><p>Daraz 1200×1200 aur WhatsApp 1080×1080 presets, Excel se SKU naam, watermark option, ZIP download + report.</p><ul class="feat"><li>500 photos ek batch mein</li><li>Excel se SKU naam auto</li><li>Photo preview + report</li></ul><div class="chips"><span class="chip free">Free</span><span class="chip">No sign-up</span><span class="chip">Private</span></div><a class="btn" href="bulk-photos.html">Open tool →</a></div>
-<div class="tool"><div class="ic am"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg></div><div class="meta">Courier · PDF</div><h3>Shipping Labels</h3><p>WhatsApp/Daraz order paste karein ya Excel dein — 4×6 thermal aur A4 labels, barcode + bara COD box. Labels sirf hain, courier booking aap khud karenge.</p><ul class="feat"><li>100 labels ek PDF mein</li><li>Barcode + bara COD box</li><li>Urdu address support</li></ul><div class="chips"><span class="chip free">Free</span><span class="chip">4×6 + A4</span><span class="chip">Private</span></div><a class="btn amber" href="shipping-labels.html">Open tool →</a></div>
-<div class="tool"><div class="ic em"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 11.5a8.5 8.5 0 01-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1121 11.5z"/><path d="M8.5 10.5h7M8.5 13.5h4"/></svg></div><div class="meta">Chat order · Label + Invoice</div><h3>WhatsApp Order</h3><p>Customer ka chat wala order paste karein — naam, phone, address, items aur total khud nikal aayega. Shipping label, invoice aur customer ko bhejne wali confirmation summary ek click mein.</p><ul class="feat"><li>Chat order khud parhta hai</li><li>Label + invoice + summary</li><li>Roman Urdu / Urdu script</li></ul><div class="chips"><span class="chip free">Free</span><span class="chip">No sign-up</span><span class="chip">Private</span></div><a class="btn" href="whatsapp-order.html">Open tool →</a></div>
-<div class="tool"><div class="ic bl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 4a1 1 0 011-1h8l9 9-8 8-9-9z"/><circle cx="8" cy="8" r="1.8"/></svg></div><div class="meta">A4 sheets · Print</div><h3>Price Tags</h3><p>Products ki list se A4 tag sheets — barcode/QR, cut lines, sale badge, shop ka naam.</p><ul class="feat"><li>15 tags har A4 page par</li><li>Old price par SALE badge</li><li>Barcode ya QR</li></ul><div class="chips"><span class="chip free">Free</span><span class="chip">Print-ready</span></div><a class="btn alt" href="price-tags.html">Open tool →</a></div>
-<div class="tool"><div class="ic em"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 3h12v18l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/></svg></div><div class="meta">PDF · Profile se</div><h3>Invoice Generator</h3><p>Saved shop profile se saaf invoice PDF — items, quantity, delivery, grand total.</p><ul class="feat"><li>Live total + preview</li><li>Saved shop profile se</li><li>Saaf print PDF</li></ul><div class="chips"><span class="chip free">Free</span><span class="chip">Private</span></div><a class="btn" href="invoice.html">Open tool →</a></div>
-<div class="tool"><div class="ic am"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6v12M8 6v12M11 6v12M15 6v12M17.5 6v12M20 6v12"/></svg></div><div class="meta">Code-128 · QR</div><h3>Barcode / QR Generator</h3><p>SKU list se Code-128 barcodes ya QR codes ki print-ready sheet.</p><ul class="feat"><li>Poori list ek sheet mein</li><li>Sab codes ka preview</li><li>Scanner-ready size</li></ul><div class="chips"><span class="chip free">Free</span><span class="chip">Code-128 + QR</span></div><a class="btn amber" href="barcode-qr.html">Open tool →</a></div>
-<div class="tool"><div class="ic bl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V4a1 1 0 00-1-1H6.5A2.5 2.5 0 004 5.5z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg></div><div class="meta">Guides · Sizes</div><h3>Guides</h3><p><a href="daraz-image-resizer.html">Daraz image size guide</a> · <a href="whatsapp-catalogue-image.html">WhatsApp catalogue size</a> · <a href="shipping-label-generator.html">Courier label guide</a> · <a href="price-tag-maker.html">Price tag guide</a></p><a class="btn alt" href="daraz-image-resizer.html">Guide parhein →</a></div>
-</div>
 
-</section>
+
 <div class="sectiontitle"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><h2>Kaise kaam karta hai?</h2></div>
 <div class="steps">
 <div class="step"><div class="n">1</div><div><b>Profile bhar lein</b><span>Ek dafa shop ka naam, phone, city — labels, tags aur invoice par yehi aayega.</span></div></div>
@@ -59,18 +91,6 @@
 <div class="step"><div class="n">3</div><div><b>Download / print karein</b><span>ZIP ya PDF tayyar — sab kuch aap ke device par banta hai, upload kahin nahi.</span></div></div>
 </div>
 
-<div class="card" id="profile"><h2>Shop Profile <span class="mut" style="font-weight:600;font-size:14px">(ek dafa bhar lein)</span></h2>
-<p class="mut">Ye profile sirf is device par save hoti hai (browser localStorage). Labels, tags aur invoice par yehi naam aayega.</p>
-<div class="row"><div><label for="shopName">Shop name *</label><input id="shopName" placeholder="e.g. Ali Traders"></div>
-<div><label for="shopPhone">Phone / WhatsApp</label><input id="shopPhone" placeholder="0300 1234567"></div></div>
-<div class="row"><div><label for="shopCity">City</label><input id="shopCity" placeholder="Lahore"></div>
-<div><label for="logoText">Logo text (chhota naam)</label><input id="logoText" placeholder="AT"></div></div>
-<label for="shopAddress">Shop address (invoice/labels ke liye)</label><input id="shopAddress" placeholder="Shop address">
-<div class="row"><div><label for="courier">Default courier (sirf label par likhne ke liye)</label><input id="courier" placeholder="TCS / Leopards / M&amp;P"></div>
-<div><label for="paper">Default paper</label><select id="paper"><option value="4x6">Thermal 4×6</option><option value="a4">A4</option></select></div></div>
-<p class="btnrow"><button class="btn" id="saveProfile" type="button">Profile save karein</button><button class="btn ghost" id="resetProfile" type="button">Profile delete/reset karein</button></p>
-<p id="profileStatus" class="statusline"></p>
-</div>
 
 <section class="band alt"><div class="sectiontitle"><div class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg></div><h2>Ye studio kyun?</h2></div>
 <div class="why">

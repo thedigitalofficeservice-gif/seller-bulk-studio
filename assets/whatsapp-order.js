@@ -60,6 +60,7 @@ function parseItemValue(v){
   var t=toEnDigits(s);
   if((m=t.match(/\bqty[:\s]*(\d+)/i))||(m=t.match(/[x×]\s*(\d+)\b/i))||(m=t.match(/\b(\d+)\s*(?:pcs?|pieces?|adad|عدد)\b/i)))qty=Number(m[1])||1;
   else if((m=t.match(/^(\d+)\s+(?=[A-Za-z\u0600-\u06FF])/))&&Number(m[1])<100)qty=Number(m[1])||1;
+  else if(/chahiye/i.test(t)&&(m=t.match(/\b(\d{1,3})\s+(?=[A-Za-z\u0600-\u06FF])/))&&Number(m[1])<100)qty=Number(m[1])||1;
   if((m=t.match(/(?:price|qeemat|rate|قیمت)[:\s]*(?:rs\.?)?\s*([\d,]+)/i))||(m=t.match(/(?:rs\.?|pkr|روپے)\s*([\d,]+)/i))||(m=t.match(/([\d,]+)\s*(?:rs\.?|rupees|rupay|روپے|each|\/-)/i))||(m=t.match(/[-–]\s*([\d,]{3,})\s*$/))||(m=t.match(/\b([\d,]{3,})\s*$/))){
     price=Number(String(m[1]).replace(/,/g,""))||0;
   }
@@ -68,8 +69,8 @@ function parseItemValue(v){
     .replace(/\b\d+\s*(?:pcs?|pieces?|adad|عدد)\b/ig," ")
     .replace(/(?:price|qeemat|rate|قیمت)[:\s]*(?:rs\.?)?\s*[\d,]+/ig," ")
     .replace(/(?:rs\.?|pkr|روپے)\s*[\d,]+/ig," ")
-    .replace(/[\d,]+\s*(?:rs\.?|rupees|rupay|روپے|each|\/-)/ig," ")
-    .replace(/\b(chahiye|chahye|each|please|plz|order karna hai|order karna|mujhe|mujhy|want|buy)\b/ig," ")
+    .replace(/[\d,]+\s*(?:rs\.?|rupees|rupay|روپے|each|ki|ka|ke|\/-)/ig," ")
+    .replace(/\b(chahiye\w*|chahye\w*|each|please|plz|order karna hai|order karna|mujhe|mujhy|want|buy)\b/ig," ")
     .replace(/چاہیے/g," ")
     .replace(/^[\d\s]+(?=[A-Za-z\u0600-\u06FF])/,"")
     .replace(/[,;]+/g," ").replace(/\s+/g," ")
@@ -89,11 +90,31 @@ function isAddressLine(l){
     ||/(مکان|گلی|محلہ|بلاک|سڑک|کالونی|بازار|چوک|گاؤں)/.test(l)
     ||((l.match(/,/g)||[]).length>=1&&/\d/.test(toEnDigits(l))&&l.length>18);
 }
+/* Split one chat line on commas, but only where a new clause starts
+   (address/phone/delivery/total/item...). Address commas stay together:
+   "address House 4, Model Town" is one segment, "delivery 250" is next. */
+function splitSegments(line){
+  var parts=String(line||"").split(",");
+  if(parts.length<2)return[line];
+  var startRe=/^\s*(mera naam|my name|naam|name|phone|mobile|contact|whatsapp|number|address|pata|city|sheher|delivery|shipping|dc|total|cod|bill|kul|price|qeemat|rate|ek\s+[\d,]+|mujhe|mujhy|\d+\s+\S+(?:\s+\S+){0,3}\s+chahiye)/i;
+  var segs=[],cur="";
+  parts.forEach(function(p){
+    if(cur&&startRe.test(p)){segs.push(cur.trim());cur=p}
+    else cur=cur?cur+","+p:p;
+  });
+  if(cur.trim())segs.push(cur.trim());
+  return segs;
+}
 function parseOrder(text){
   var o={name:"",phone:"",address:"",city:"",items:[],delivery:0,total:0,cod:0,awb:"",notes:""};
   var raw=String(text||"");
   o.phone=findPhone(raw);
-  var lines=raw.split(/\n/).map(function(l){return l.replace(/^[\s\-*•·>]+/,"").trim()}).filter(Boolean);
+  var lines=[];
+  raw.split(/\n/).forEach(function(l){
+    splitSegments(l.replace(/^[\s\-*•·>]+/,"")).forEach(function(seg){
+      seg=seg.trim();if(seg)lines.push(seg);
+    });
+  });
   lines.forEach(function(line){
     var l=line,m;
     /* Labelled lines: Name: / Naam: / پتہ: ... */
@@ -120,6 +141,20 @@ function parseOrder(text){
     /* Name in a sentence */
     if((m=l.match(/(?:mera naam|my name is|naam)\s+([A-Za-z][A-Za-z .]{1,40}?)(?:\s+hai|\s+ha|\.|,|$)/i))&&!o.name){o.name=m[1].trim();return}
     if((m=l.match(/میرا نام\s+(.+?)\s+ہے/))&&!o.name){o.name=m[1].trim();return}
+    /* "address House 4 Model Town Lahore" / "pata ..." bina colon ke */
+    if((m=l.match(/^(?:address|pata|ghar ka pata)\s*:?\s+(.+)$/i))){o.address=(o.address?o.address+" ":"")+m[1].trim();return}
+    /* "phone 03001112223" bina colon ke */
+    if((m=l.match(/^(?:phone|mobile|contact|whatsapp|number)\s*:?\s+(.+)$/i))){var pp=findPhone(m[1]);if(pp)o.phone=pp;return}
+    /* "price 1999 each" alag segment — pichle item ki price hai, naya item nahi */
+    if((m=toEnDigits(l).match(/^(?:price|qeemat|rate)\s*:?\s*(?:rs\.?)?\s*([\d,]+)/i))){
+      var pp2=Number(m[1].replace(/,/g,""))||0;
+      if(pp2){if(o.items.length&&!o.items[o.items.length-1].price)o.items[o.items.length-1].price=pp2;else o._pendingPrice=pp2;return}
+    }
+    /* "ek 1499 ki" / "1499 ki" / "1499 each" — pichle item ki unit price */
+    if((m=toEnDigits(l).match(/^(?:ek\s+)?([\d,]{2,})\s*(?:ki|ka|ke|each|rs\.?|rupees|rupay|\/-)\s*(?:hai)?\s*$/i))){
+      var up=Number(m[1].replace(/,/g,""))||0;
+      if(up){if(o.items.length&&!o.items[o.items.length-1].price)o.items[o.items.length-1].price=up;else o._pendingPrice=up;return}
+    }
     /* Greetings / order intent only */
     if(/^(assalam|salam|aoa|hello|hi|hey)\b/i.test(l)&&!/\d/.test(toEnDigits(l)))return;
     if(/^(mujhe|mujhy|i want to|order karna)/i.test(l)&&!/chahiye/i.test(l)&&!/\d{3,}/.test(toEnDigits(l)))return;
@@ -138,7 +173,7 @@ function parseOrder(text){
     var cityOnly=detectCity(l);
     if(cityOnly&&l.replace(/[^A-Za-z ]/g,"").trim().toLowerCase()===cityOnly.toLowerCase()){o.city=cityOnly;return}
     /* Item lines: "2 Cotton Kurta chahiye, price 1999 each" */
-    if(/\b(chahiye|chahye)\b/i.test(l)||/چاہیے/.test(l)||/^\d+\s+[A-Za-z\u0600-\u06FF]/.test(toEnDigits(l))||(/\b(price|qeemat|rs\.?)\b/i.test(l)&&/[A-Za-z]{3,}/.test(l)&&!isAddressLine(l))){
+    if(/\b(chahiye\w*|chahye\w*)\b/i.test(l)||/چاہیے/.test(l)||/^\d+\s+[A-Za-z\u0600-\u06FF]/.test(toEnDigits(l))||(/\b(price|qeemat|rs\.?)\b/i.test(l)&&/[A-Za-z]{3,}/.test(l)&&!isAddressLine(l))){
       var it=parseItemValue(l);
       if(it.name||it.price){o.items.push(it);return}
     }
@@ -151,7 +186,14 @@ function parseOrder(text){
     if(!o.address&&l.length>12)o.address=l;
     else o.notes=(o.notes?o.notes+" · ":"")+l;
   });
+  if(o._pendingPrice&&o.items.length&&!o.items[o.items.length-1].price)o.items[o.items.length-1].price=o._pendingPrice;
+  delete o._pendingPrice;
   if(!o.city)o.city=detectCity(o.address)||detectCity(raw);
+  /* "House 4 Model Town Lahore" -> address "House 4 Model Town", city Lahore */
+  if(o.city&&o.address){
+    var tail=new RegExp("[,\\s]+"+o.city.replace(/ /g,"\\s+")+"\\s*$","i");
+    if(tail.test(o.address)&&o.address.replace(tail,"").trim().length>=4)o.address=o.address.replace(tail,"").replace(/[,\s]+$/,"").trim();
+  }
   o.items=o.items.filter(function(it){return it.name||it.price});
   var sub=o.items.reduce(function(a,it){return a+(it.qty||1)*(it.price||0)},0);
   if(o.items.length===1&&!o.items[0].price&&o.total>o.delivery){
@@ -302,9 +344,26 @@ function refreshSummary(){
   var errBox=$("waErrors");
   if(errBox)errBox.innerHTML=S.errBoxHTML(v.errors,"Ye ghaltiyan theek karein, phir label/invoice/summary banega:");
   var valid=v.ok;
-  ["label4x6","labelA4","invoiceBtn","copyBtn","shareBtn"].forEach(function(id){
+  ["label4x6","labelA4","invoiceBtn","copyBtn"].forEach(function(id){
     var b=$(id);if(b)b.disabled=!valid;
   });
+  /* Share button kabhi bina wajah band nahi: wajah neeche likhi aati hai */
+  var shareEl=$("shareBtn"),reasonEl=$("shareReason");
+  if(shareEl){
+    shareEl.setAttribute("aria-disabled",valid?"false":"true");
+    shareEl.classList.toggle("disabled",!valid);
+  }
+  if(reasonEl){
+    if(valid)reasonEl.textContent="";
+    else{
+      var phOk=S.validate.parsePhone(o.phone).ok;
+      var totOk=S.validate.parseMoney(o.totalRaw!=null?o.totalRaw:o.total,"Total").ok&&Number(o.totalRaw||o.total)>0;
+      reasonEl.textContent="“WhatsApp par bhejein” tab chalega jab order theek hoga — "+
+        (!phOk?"sahi phone number (03xx-xxxxxxx) likhein. ":
+         !totOk?"sahi Total/COD likhein. ":
+         "upar laal wali ghalti theek karein: "+(v.errors[0]||""));
+    }
+  }
   if(valid){
     o.delivery=v.delivery;o.total=v.total;o.cod=v.total;
     o.items=o.items.map(function(it){return{name:it.name,qty:Number(it.qtyRaw),price:S.validate.parseMoney(it.priceRaw,"Price").value}});

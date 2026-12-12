@@ -106,16 +106,33 @@ async function buildPDF(mode){
   }
   S.setStatus($("status"),"PDF tayyar hai — download ho gaya hoga. Print hamesha 100% par karein.",false);
 }
+function labelPreviewHTML(o){
+  var p=S.loadProfile();
+  var cod=V.parseMoney(o.cod,"COD",{allowEmpty:true});
+  var bc=barcodeDataURL(o.awb||o.phone||"ORD-1");
+  var h='<div class="previewwrap"><div><p class="previewcap">Pehla label aisa dikhega (preview — PDF bhi yehi hoga):</p>';
+  h+='<div class="labelmock"><div class="lm-shop">'+S.esc(p.shopName||"Shop")+'</div>';
+  var from=[p.shopPhone,p.shopCity].filter(Boolean).join(" · ");
+  if(from)h+='<div class="lm-from">'+S.esc(from)+'</div>';
+  h+='<div class="lm-to">TO:</div><div class="lm-name">'+S.esc(o.name||"—")+'</div>';
+  h+='<div class="lm-addr">'+S.esc((o.address||"")+(o.city?" — "+o.city:""))+'</div>';
+  if(o.phone)h+='<div class="lm-phone">'+S.esc(o.phone)+'</div>';
+  if(cod.ok&&!cod.empty)h+='<div><span class="lm-cod">COD: Rs '+cod.value.toLocaleString("en-PK")+'</span></div>';
+  if(bc)h+='<div class="lm-bc"><img alt="Barcode preview" src="'+bc+'"></div>';
+  h+='<div class="lm-note">Label only — courier booking seller khud karega.</div></div></div></div>';
+  return h;
+}
 function renderOrders(){
   $("count").textContent=S.plural(orders.length,"order","orders");
-  if(!orders.length){$("preview").innerHTML='<div class="empty">Abhi koi order nahi — paste karein, sample bharein, ya Excel/CSV file dein. Yahan preview dikhega.</div>';return null}
+  if(!orders.length){$("preview").innerHTML='<div class="empty">Abhi koi order nahi — paste karein, sample bharein, ya Excel/CSV file dein. Yahan label ka preview dikhega.</div>';return null}
   var v=V.validateLabelOrders(orders);
   var html=S.errBoxHTML(v.errors,"Ye ghaltiyan theek karein, phir PDF banega:");
-  html+="<table><tr><th>Name</th><th>Phone</th><th>Address</th><th>City</th><th>COD</th><th>AWB/Order</th></tr>";
+  html+=labelPreviewHTML(orders[0]);
+  html+='<table class="rtable"><tr><th>Name</th><th>Phone</th><th>Address</th><th>City</th><th>COD</th><th>AWB/Order</th></tr>';
   orders.slice(0,30).forEach(function(o,i){
     var bad=v.badCells[i]||{};
-    function td(field,val){return '<td'+(bad[field]?' class="badcell"':"")+">"+S.esc(val)+"</td>"}
-    html+='<tr'+(v.rowErrors[i]?' class="badrow"':"")+">"+td("name",o.name)+td("phone",o.phone)+td("address",o.address)+td("city",o.city)+td("cod",o.cod)+td("awb",o.awb)+"</tr>";
+    function td(field,label,val){return '<td data-l="'+label+'"'+(bad[field]?' class="badcell"':"")+">"+S.esc(val)+"</td>"}
+    html+='<tr'+(v.rowErrors[i]?' class="badrow"':"")+">"+td("name","Name",o.name)+td("phone","Phone",o.phone)+td("address","Address",o.address)+td("city","City",o.city)+td("cod","COD",o.cod)+td("awb","AWB",o.awb)+"</tr>";
   });
   if(orders.length>30)html+="<tr><td colspan='6'>… aur "+S.plural(orders.length-30,"order","orders")+" (sab PDF mein jayenge)</td></tr>";
   $("preview").innerHTML=html+"</table>";

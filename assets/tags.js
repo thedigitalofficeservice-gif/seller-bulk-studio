@@ -38,17 +38,44 @@ async function build(){
   doc.save("price-tags-a4.pdf");
   S.setStatus($("status"),"Price tags PDF tayyar hai — print 100% par karein, dotted lines se kaatein.",false);
 }
+function tagPreviewHTML(pr){
+  var p=S.loadProfile();
+  var price=V.parseMoney(pr.price,"Price");
+  var old=String(pr.old||"").trim()?V.parseMoney(pr.old,"Old price"):null;
+  var h='<div class="previewwrap"><div><p class="previewcap">Pehla tag aisa dikhega (preview — PDF bhi yehi hoga):</p>';
+  h+='<div class="tagmock">';
+  if(old&&old.ok&&price.ok&&old.value>price.value)h+='<span class="tm-sale">SALE</span>';
+  h+='<div class="tm-shop">'+S.esc(p.shopName||"Shop")+'</div>';
+  h+='<div class="tm-name">'+S.esc(pr.name||"Product")+'</div>';
+  if(old&&old.ok)h+='<div class="tm-old">Rs '+old.value.toLocaleString("en-PK")+'</div>';
+  h+='<div class="tm-price">'+(price.ok?"Rs "+price.value.toLocaleString("en-PK"):S.esc(pr.price))+'</div>';
+  if(pr.sku)h+='<div class="tm-sku">SKU: '+S.esc(pr.sku)+'</div>';
+  h+='<div class="tm-bc" id="tagPreviewCode"></div></div></div></div>';
+  return h;
+}
+function fillTagPreviewCode(){
+  var el=$("tagPreviewCode");if(!el||!products.length)return;
+  var code=products[0].sku||products[0].name||"TAG-1";
+  if($("qrToggle")&&$("qrToggle").checked){
+    qrURL(code).then(function(q){if(q&&$("tagPreviewCode"))$("tagPreviewCode").innerHTML='<img class="qr" alt="QR preview" src="'+q+'">'});
+  }else{
+    var b=bcURL(code);
+    if(b)el.innerHTML='<img alt="Barcode preview" src="'+b+'">';
+  }
+}
 function render(){$("count").textContent=S.plural(products.length,"product","products");
-  if(!products.length){$("preview").innerHTML='<div class="empty">Abhi koi product nahi — paste karein, sample bharein, ya Excel/CSV dein. Old price dene par SALE badge lagega.</div>';return null}
+  if(!products.length){$("preview").innerHTML='<div class="empty">Abhi koi product nahi — paste karein, sample bharein, ya Excel/CSV dein. Old price dene par SALE badge lagega. Yahan tag ka preview dikhega.</div>';return null}
   var v=V.validateProducts(products);
   var h=S.errBoxHTML(v.errors,"Ye ghaltiyan theek karein, phir PDF banega:");
-  h+="<table><tr><th>Product</th><th>Price</th><th>Old</th><th>SKU</th></tr>";
+  h+=tagPreviewHTML(products[0]);
+  h+='<table class="rtable"><tr><th>Product</th><th>Price</th><th>Old</th><th>SKU</th></tr>';
   products.slice(0,30).forEach(function(p,i){
     var bad=v.badCells[i]||{};
-    function td(field,val){return '<td'+(bad[field]?' class="badcell"':"")+">"+S.esc(val)+"</td>"}
-    h+='<tr'+(v.rowErrors[i]?' class="badrow"':"")+">"+td("name",p.name)+td("price",p.price)+td("old",p.old)+td("sku",p.sku)+"</tr>"});
+    function td(field,label,val){return '<td data-l="'+label+'"'+(bad[field]?' class="badcell"':"")+">"+S.esc(val)+"</td>"}
+    h+='<tr'+(v.rowErrors[i]?' class="badrow"':"")+">"+td("name","Product",p.name)+td("price","Price",p.price)+td("old","Old",p.old)+td("sku","SKU",p.sku)+"</tr>"});
   if(products.length>30)h+="<tr><td colspan='4'>… aur "+S.plural(products.length-30,"product","products")+" (sab PDF mein jayenge)</td></tr>";
   $("preview").innerHTML=h+"</table>";
+  fillTagPreviewCode();
   return v;
 }
 function reportLoaded(source){
@@ -81,6 +108,7 @@ function init(){if(!$("pasteBtn"))return;$("profileBox").innerHTML=S.profileSumm
     S.downloadBlob(new Blob(["name,price,old_price,sku\nCotton Kurta,1999,2999,KUR-001\n"],{type:"text/csv"}),"price-tags-template.csv");
     S.setStatus($("status"),"Template download ho gaya — Excel mein khol kar products bhar lein, phir wohi file yahan dein.",false);
   });
+  $("qrToggle").addEventListener("change",function(){if(products.length)render()});
   $("buildBtn").addEventListener("click",build);render()}
 document.addEventListener("DOMContentLoaded",init);
 })();

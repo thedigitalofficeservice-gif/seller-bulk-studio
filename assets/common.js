@@ -49,6 +49,35 @@ function readSheetFile(file,cb){
     fr2.readAsText(file);
   }
 }
+/* Read Excel/CSV as raw rows (for SKU lists where first row may be data). */
+function readSheetRows(file,cb){
+  var typeErr=sheetFileError(file);
+  if(typeErr){cb(null,new Error(typeErr));return}
+  var name=(file.name||"").toLowerCase();
+  if((name.endsWith(".xlsx")||name.endsWith(".xls"))&&window.XLSX){
+    var fr=new FileReader();
+    fr.onload=function(){try{var wb=XLSX.read(fr.result,{type:"array"});var ws=wb.Sheets[wb.SheetNames[0]];cb(XLSX.utils.sheet_to_json(ws,{header:1,raw:false,defval:""}))}catch(e){cb(null,e)}};
+    fr.readAsArrayBuffer(file);
+  }else{
+    var fr2=new FileReader();
+    fr2.onload=function(){cb(parseCSV(fr2.result))};
+    fr2.readAsText(file);
+  }
+}
+/* SKU list from raw rows: header row (sku/code/name...) skipped, but a first
+   row that looks like a SKU value (SKU-001) is DATA and kept. */
+function extractSkuList(rows){
+  var clean=(rows||[]).map(function(r){return (r||[]).map(function(c){return String(c==null?"":c).trim()})})
+    .filter(function(r){return r.some(function(c){return c!==""})});
+  if(!clean.length)return[];
+  var norm=function(s){return String(s||"").toLowerCase().replace(/[_-]+/g," ").replace(/\s+/g," ").trim()};
+  var known=["sku","code","item code","product code","barcode","sku list","skus","name","item","product"];
+  var first=clean[0],col=0,skip=0;
+  for(var k=0;k<known.length&&!skip;k++){
+    for(var i=0;i<first.length;i++){if(norm(first[i])===known[k]){col=i;skip=1;break}}
+  }
+  return clean.slice(skip).map(function(r){return r[col]||""}).filter(Boolean);
+}
 function pick(o,keys){for(var i=0;i<keys.length;i++){if(o[keys[i]]!=null&&String(o[keys[i]]).trim()!=="")return String(o[keys[i]]).trim()}return""}
 function safeName(s,fallback){var v=String(s||"").trim().replace(/[\\/:*?"<>|]+/g,"-").replace(/\s+/g,"-").slice(0,60);return v||fallback}
 function fillProfileForm(){
@@ -260,6 +289,6 @@ var validate={parseMoney:parseMoney,parseQty:parseQty,parsePhone:parsePhone,chec
   validateLabelOrders:validateLabelOrders,validateProducts:validateProducts,
   validateItems:validateItems,validateInvoiceData:validateInvoiceData,
   validateWhatsAppOrder:validateWhatsAppOrder,MAX_MONEY:MAX_MONEY};
-if(typeof window!=="undefined")window.SBS={loadProfile:loadProfile,saveProfile:saveProfile,$:$,esc:esc,fmtKB:fmtKB,downloadBlob:downloadBlob,parseCSV:parseCSV,rowsToObjects:rowsToObjects,readSheetFile:readSheetFile,pick:pick,safeName:safeName,fillProfileForm:fillProfileForm,readProfileForm:readProfileForm,profileSummaryHTML:profileSummaryHTML,hasUrdu:hasUrdu,pdfText:pdfText,validate:validate,plural:plural,setStatus:setStatus,errBoxHTML:errBoxHTML,sheetFileError:sheetFileError,clearProfile:clearProfile};
-if(typeof module!=="undefined"&&module.exports){module.exports={validate:validate,parseCSV:parseCSV,rowsToObjects:rowsToObjects,pick:pick,plural:plural,sheetFileError:sheetFileError}}
+if(typeof window!=="undefined")window.SBS={loadProfile:loadProfile,saveProfile:saveProfile,$:$,esc:esc,fmtKB:fmtKB,downloadBlob:downloadBlob,parseCSV:parseCSV,rowsToObjects:rowsToObjects,readSheetFile:readSheetFile,pick:pick,safeName:safeName,fillProfileForm:fillProfileForm,readProfileForm:readProfileForm,profileSummaryHTML:profileSummaryHTML,hasUrdu:hasUrdu,pdfText:pdfText,validate:validate,plural:plural,setStatus:setStatus,errBoxHTML:errBoxHTML,sheetFileError:sheetFileError,clearProfile:clearProfile,readSheetRows:readSheetRows,extractSkuList:extractSkuList};
+if(typeof module!=="undefined"&&module.exports){module.exports={validate:validate,parseCSV:parseCSV,rowsToObjects:rowsToObjects,pick:pick,plural:plural,sheetFileError:sheetFileError,extractSkuList:extractSkuList}}
 })();
