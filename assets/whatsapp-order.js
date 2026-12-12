@@ -52,6 +52,11 @@ function classifyKey(rawKey){
 }
 function parseItemValue(v){
   var s=String(v||"").trim(),qty=1,price=0,m;
+  /* "Naam, Quantity, Price" comma format (Urdu naam ke saath bhi) */
+  var parts=s.split(/[,|\t]/).map(function(x){return x.trim()});
+  if(parts.length>=3&&/^\d+$/.test(toEnDigits(parts[1]))&&/^[\d,]+$/.test(toEnDigits(parts[2]))){
+    return{name:parts[0],qty:Number(toEnDigits(parts[1]))||1,price:Number(toEnDigits(parts[2]).replace(/,/g,""))||0};
+  }
   var t=toEnDigits(s);
   if((m=t.match(/\bqty[:\s]*(\d+)/i))||(m=t.match(/[x×]\s*(\d+)\b/i))||(m=t.match(/\b(\d+)\s*(?:pcs?|pieces?|adad|عدد)\b/i)))qty=Number(m[1])||1;
   else if((m=t.match(/^(\d+)\s+(?=[A-Za-z\u0600-\u06FF])/))&&Number(m[1])<100)qty=Number(m[1])||1;
@@ -177,14 +182,31 @@ function parseOrders(text){
   return blocks.map(function(b){return parseOrder(b)}).filter(function(o){return o.name||o.phone||o.address||o.items.length});
 }
 function itemsToText(items){
-  return (items||[]).map(function(it){return (it.name||"")+", "+(it.qty||1)+", "+(it.price||0)}).join("\n");
+  return (items||[]).map(function(it){
+    var q=it.qtyRaw!=null?it.qtyRaw:(it.qty||1);
+    var pr=it.priceRaw!=null?it.priceRaw:(it.price||0);
+    return (it.name||"")+", "+q+", "+pr;
+  }).join("\n");
 }
 function textToItems(text){
   return String(text||"").split(/\n/).map(function(l){return l.trim()}).filter(Boolean).map(function(l){
     var p=l.split(/[,|\t]/).map(function(x){return x.trim()});
-    if(p.length>=3)return{name:p[0],qty:Number(p[1])||1,price:Number(String(p[2]).replace(/[^0-9.]/g,""))||0};
-    return parseItemValue(l);
-  }).filter(function(it){return it.name||it.price});
+    if(p.length>=3){
+      var qRaw=p[1],prRaw=p[2];
+      var qOk=/^\d+$/.test(qRaw)&&Number(qRaw)>=1;
+      var prClean=String(prRaw).replace(/^(rs\.?|pkr)\s*/i,"").replace(/,/g,"").trim();
+      var prOk=/^\d+(\.\d{1,2})?$/.test(prClean);
+      return{name:p[0],qtyRaw:qRaw,priceRaw:prRaw,
+        qty:qOk?Number(qRaw):NaN,price:prOk?Number(prClean):NaN};
+    }
+    if(p.length===2&&p[0]&&p[1]!==""){
+      /* "Naam, Price" likha hai to quantity khaali rahegi — validation bata degi */
+      return{name:p[0],qtyRaw:"",priceRaw:p[1],qty:NaN,price:NaN};
+    }
+    var it=parseItemValue(l);
+    it.qtyRaw=String(it.qty||1);it.priceRaw=String(it.price||0);
+    return it;
+  }).filter(function(it){return it.name||it.price||it.priceRaw});
 }
 function summaryText(o,p){
   p=p||{};
@@ -236,7 +258,7 @@ function drawLabel(doc,x,y,w,h,o,p,bc){
   if(o.phone){cy+=S.pdfText(doc,o.phone,cx,cy,w-8,11,true,1)+0.8}
   var itemLine=(o.items||[]).map(function(it){return (it.name||"Item")+" x"+(it.qty||1)}).join(", ");
   if(itemLine){cy+=S.pdfText(doc,itemLine.slice(0,52),cx,cy,w-8,8.5,false,2)+0.8}
-  if(o.cod||o.total){doc.setFont("helvetica","bold");doc.setFontSize(15);doc.text("COD: Rs "+String(o.cod||o.total).replace(/[^0-9.]/g,""),cx,cy);cy+=6}
+  if(o.cod||o.total){doc.setFont("helvetica","bold");doc.setFontSize(15);doc.text("COD: Rs "+Number(o.cod||o.total).toLocaleString("en-PK"),cx,cy);cy+=6}
   if(bc){try{doc.addImage(bc,"PNG",cx,Math.min(cy,y+h-20),Math.min(w-8,62),16)}catch(e){}}
   doc.setFont("helvetica","normal");doc.setFontSize(6.5);
   doc.text("Label only — courier booking seller khud karega.",cx,y+h-2.5);
@@ -246,11 +268,14 @@ function readForm(){
   o.name=$("fName").value.trim();o.phone=$("fPhone").value.trim();
   o.address=$("fAddress").value.trim();o.city=$("fCity").value.trim();
   o.items=textToItems($("fItems").value);
-  o.delivery=Number(String($("fDelivery").value||0).replace(/[^0-9.]/g,""))||0;
-  o.total=Number(String($("fTotal").value||0).replace(/[^0-9.]/g,""))||0;
+  o.deliveryRaw=$("fDelivery").value.trim();
+  o.totalRaw=$("fTotal").value.trim();
+  var V=S.validate;
+  var del=V.parseMoney(o.deliveryRaw,"Delivery charges",{allowEmpty:true});
+  var tot=V.parseMoney(o.totalRaw,"Total / COD",{allowEmpty:true});
+  o.delivery=del.ok?del.value:NaN;
+  o.total=tot.ok?tot.value:NaN;
   o.awb=$("fAwb").value.trim();
-  var sub=o.items.reduce(function(a,it){return a+(it.qty||1)*(it.price||0)},0);
-  if(!o.total&&sub)o.total=sub+o.delivery;
   o.cod=o.total;
   orders[current]=o;
   return o;
@@ -260,17 +285,48 @@ function markMissing(){
     var el=$(pair[0]);if(el)el.classList.toggle("missing",!el.value.trim());
   });
 }
+function currentValidation(){
+  var o=readForm();
+  return{order:o,result:S.validate.validateWhatsAppOrder(o)};
+}
 function refreshSummary(){
   if(!orders.length)return;
-  var o=readForm();
-  $("summaryText").value=summaryText(o,S.loadProfile());
+  var cv=currentValidation(),o=cv.order,v=cv.result;
   markMissing();
+  /* Missing-fields heading stale na rahe */
+  var hint=$("missingHint");
+  if(hint){
+    var missing=["fName","fPhone","fAddress","fCity","fItems"].some(function(id){return !$(id).value.trim()});
+    hint.textContent=missing?"(peelay khaanay khaali hain — bhar lein)":"(sab details bhar gayi hain ✓)";
+  }
+  var errBox=$("waErrors");
+  if(errBox)errBox.innerHTML=S.errBoxHTML(v.errors,"Ye ghaltiyan theek karein, phir label/invoice/summary banega:");
+  var valid=v.ok;
+  ["label4x6","labelA4","invoiceBtn","copyBtn","shareBtn"].forEach(function(id){
+    var b=$(id);if(b)b.disabled=!valid;
+  });
+  if(valid){
+    o.delivery=v.delivery;o.total=v.total;o.cod=v.total;
+    o.items=o.items.map(function(it){return{name:it.name,qty:Number(it.qtyRaw),price:S.validate.parseMoney(it.priceRaw,"Price").value}});
+    $("summaryText").value=summaryText(o,S.loadProfile());
+    var share=$("shareBtn");
+    if(share){
+      var ph=S.validate.parsePhone(o.phone);
+      var intl=ph.ok?"92"+ph.value.slice(1):"";
+      share.href="https://wa.me/"+intl+"?text="+encodeURIComponent($("summaryText").value);
+    }
+  }else{
+    $("summaryText").value="Order ki details theek bharein — confirmation summary yahan banegi.";
+    var share2=$("shareBtn");if(share2)share2.removeAttribute("href");
+  }
+  return v;
 }
 function fillForm(o){
   $("fName").value=o.name||"";$("fPhone").value=o.phone||"";
   $("fAddress").value=o.address||"";$("fCity").value=o.city||"";
   $("fItems").value=itemsToText(o.items);
-  $("fDelivery").value=o.delivery||"";$("fTotal").value=o.total||"";
+  $("fDelivery").value=o.deliveryRaw!=null?o.deliveryRaw:(o.delivery||"");
+  $("fTotal").value=o.totalRaw!=null?o.totalRaw:(o.total||"");
   $("fAwb").value=o.awb||"";
   $("notesLine").textContent=o.notes?("Note (check kar lein): "+o.notes):"";
   $("notesLine").style.display=o.notes?"":"none";
@@ -298,14 +354,25 @@ function nextOrderId(){
 function doParse(){
   orders=parseOrders($("pasteText").value);current=0;
   orders.forEach(function(o){if(!o.awb)o.awb=nextOrderId()});
-  if(!orders.length){$("status").textContent="Order samajh nahi aaya — chat wala message paste karke dobara try karein, ya neeche fields khud bhar lein.";orders=[{name:"",phone:"",address:"",city:"",items:[],delivery:0,total:0,cod:0,awb:"",notes:""}]}
-  else $("status").textContent=orders.length+" order mil gaya. Neeche details check karke theek kar lein — peelay (yellow) khaanay khaali hain.";
+  if(!orders.length){S.setStatus($("status"),"Order samajh nahi aaya — chat wala message paste karke dobara try karein, ya neeche fields khud bhar lein.",true);orders=[{name:"",phone:"",address:"",city:"",items:[],delivery:0,total:0,cod:0,awb:"",notes:""}]}
+  else S.setStatus($("status"),S.plural(orders.length,"order","orders")+" mil gaya. Neeche details check karke theek kar lein.",false);
   renderTabs();fillForm(orders[0]);
   var card=$("checkCard");if(card&&card.scrollIntoView)card.scrollIntoView({behavior:"smooth",block:"start"});
 }
 function buildLabelPDF(mode){
-  if(!orders.length){$("status").textContent="Pehle order paste karein.";return}
+  if(!orders.length){S.setStatus($("status"),"Pehle order paste karein.",true);return}
   readForm();
+  for(var vi=0;vi<orders.length;vi++){
+    var vv=S.validate.validateWhatsAppOrder(orders[vi]);
+    if(!vv.ok){
+      if(vi!==current){current=vi;renderTabs();fillForm(orders[current])}
+      refreshSummary();
+      S.setStatus($("status"),"Label nahi bana — Order "+(vi+1)+" mein ghalti hai: "+vv.errors[0],true);
+      return;
+    }
+    orders[vi].delivery=vv.delivery;orders[vi].total=vv.total;orders[vi].cod=vv.total;
+    orders[vi].items=orders[vi].items.map(function(it){return{name:it.name,qty:Number(it.qtyRaw!=null?it.qtyRaw:it.qty),price:S.validate.parseMoney(it.priceRaw!=null?it.priceRaw:it.price,"Price").value}});
+  }
   var p=S.loadProfile(),jsPDF=window.jspdf.jsPDF,doc;
   var bcs=orders.map(function(o,i){return barcodeDataURL(o.awb||o.phone||("ORD-"+(i+1)))});
   if(mode==="4x6"){
@@ -318,12 +385,18 @@ function buildLabelPDF(mode){
     orders.forEach(function(o,i){var k=i%4;if(i>0&&k===0)doc.addPage();drawLabel(doc,pos[k][0],pos[k][1],97.5,140,o,p,bcs[i])});
     doc.save("whatsapp-order-label-a4.pdf");
   }
-  $("status").textContent="Label PDF tayyar hai — download ho gaya hoga. Print hamesha 100% par karein.";
+  S.setStatus($("status"),"Label PDF tayyar hai — download ho gaya hoga. Print hamesha 100% par karein.",false);
 }
 function buildInvoicePDF(){
-  if(!orders.length){$("status").textContent="Pehle order paste karein.";return}
-  var o=readForm(),p=S.loadProfile();
-  if(!o.items.length){$("status").textContent="Items khaali hain — pehle item likhein (Naam, Quantity, Price).";return}
+  if(!orders.length){S.setStatus($("status"),"Pehle order paste karein.",true);return}
+  var cv=currentValidation(),o=cv.order,v=cv.result,p=S.loadProfile();
+  if(!v.ok){
+    refreshSummary();
+    S.setStatus($("status"),"Invoice nahi bana — pehle ye ghaltiyan theek karein: "+v.errors[0],true);
+    return;
+  }
+  o.delivery=v.delivery;o.total=v.total;o.cod=v.total;
+  o.items=o.items.map(function(it){return{name:it.name,qty:Number(it.qtyRaw),price:S.validate.parseMoney(it.priceRaw,"Price").value}});
   var jsPDF=window.jspdf.jsPDF,doc=new jsPDF({unit:"mm",format:"a4",compress:true});
   var invNo=o.awb||("INV-"+new Date().toISOString().slice(0,10));
   S.pdfText(doc,p.shopName||"Shop",15,20,120,20,true,1);
@@ -336,19 +409,20 @@ function buildInvoicePDF(){
   y+=4;doc.setFillColor(16,42,67);doc.setTextColor(255);doc.setFont("helvetica","bold");
   doc.rect(15,y,180,8,"F");doc.text("Item",17,y+5.5);doc.text("Qty",130,y+5.5);doc.text("Price",145,y+5.5);doc.text("Total",170,y+5.5);
   doc.setTextColor(0);y+=13;doc.setFont("helvetica","normal");var sub=0;
-  o.items.forEach(function(r){var tot=(r.qty||1)*(r.price||0);sub+=tot;var adv=S.pdfText(doc,r.name||"Item",17,y,105,10,false,1);doc.setFont("helvetica","normal");doc.setFontSize(10);doc.text(String(r.qty||1),132,y);doc.text("Rs "+(r.price||0),145,y);doc.text("Rs "+tot,170,y);y+=Math.max(6,adv+1.5);if(y>270){doc.addPage();y=20}});
+  o.items.forEach(function(r){var tot=(r.qty||1)*(r.price||0);sub+=tot;var adv=S.pdfText(doc,r.name||"Item",17,y,105,10,false,1);doc.setFont("helvetica","normal");doc.setFontSize(10);doc.text(String(r.qty||1),132,y);doc.text("Rs "+Number(r.price||0).toLocaleString("en-PK"),145,y);doc.text("Rs "+tot.toLocaleString("en-PK"),170,y);y+=Math.max(6,adv+1.5);if(y>270){doc.addPage();y=20}});
   y+=2;doc.setFont("helvetica","bold");
-  doc.text("Subtotal: Rs "+sub,140,y);y+=6;
-  if(o.delivery){doc.text("Delivery: Rs "+o.delivery,140,y);y+=6}
-  doc.setFontSize(13);doc.text("Grand Total: Rs "+(o.total||sub+o.delivery),140,y);y+=10;
+  doc.text("Subtotal: Rs "+sub.toLocaleString("en-PK"),140,y);y+=6;
+  if(o.delivery){doc.text("Delivery: Rs "+Number(o.delivery).toLocaleString("en-PK"),140,y);y+=6}
+  doc.setFontSize(13);doc.text("Grand Total: Rs "+Number(o.total||sub+o.delivery).toLocaleString("en-PK"),140,y);y+=10;
   S.pdfText(doc,"Shukriya! — "+(p.shopName||""),15,y,150,9,false,1);
   doc.save(invNo+".pdf");
-  $("status").textContent="Invoice PDF tayyar hai.";
+  S.setStatus($("status"),"Invoice PDF tayyar hai.",false);
 }
 function copySummary(){
-  refreshSummary();
+  var v=refreshSummary();
+  if(v&&!v.ok){S.setStatus($("status"),"Summary copy nahi hui — pehle ye ghalti theek karein: "+v.errors[0],true);return}
   var ta=$("summaryText");
-  function done(){$("status").textContent="Summary copy ho gayi ✓ Ab WhatsApp chat mein paste karke customer ko bhej dein."}
+  function done(){S.setStatus($("status"),"Summary copy ho gayi ✓ Ab WhatsApp chat mein paste karke customer ko bhej dein.",false)}
   if(navigator.clipboard&&navigator.clipboard.writeText){
     navigator.clipboard.writeText(ta.value).then(done,function(){ta.select();document.execCommand("copy");done()});
   }else{ta.select();document.execCommand("copy");done()}

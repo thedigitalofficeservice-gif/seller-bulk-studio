@@ -25,16 +25,16 @@
 <div class="sb"><span class="n">3</span>Invoice PDF download</div>
 </div>
 <div class="card"><div id="profileBox" class="profilebox"></div>
-<div class="row"><div><label>Invoice number</label><input id="invNo" placeholder="INV-1001"></div>
-<div><label>Delivery charges (Rs)</label><input id="delivery" type="number" placeholder="0"></div></div>
-<div class="row"><div><label>Customer name</label><input id="custName"></div>
-<div><label>Customer phone</label><input id="custPhone"></div></div>
-<label>Customer address</label><input id="custAddr">
-<label>Items <span class="hint">— har line: Naam, Quantity, Price</span></label>
+<div class="row"><div><label for="invNo">Invoice number</label><input id="invNo" placeholder="INV-1001"></div>
+<div><label for="delivery">Delivery charges (Rs)</label><input id="delivery" type="number" placeholder="0"></div></div>
+<div class="row"><div><label for="custName">Customer name</label><input id="custName"></div>
+<div><label for="custPhone">Customer phone</label><input id="custPhone"></div></div>
+<label for="custAddr">Customer address</label><input id="custAddr">
+<label for="pasteText">Items <span class="hint">— har line: Naam, Quantity, Price</span></label>
 <textarea id="pasteText" placeholder="Cotton Kurta, 2, 1999"></textarea>
 <div class="btnrow"><button class="btn ghost" id="sampleBtn" type="button">Sample bhar dein</button>
 <button class="btn" id="buildBtn" type="button">🧾 Invoice PDF banayein</button></div>
-<label>Invoice preview <span class="hint">— total live update hota hai</span></label><div id="invPreview"></div>
+<span class="flabel">Invoice preview <span class="hint">— total live update hota hai</span></span><div id="invPreview"></div>
 <p id="status" class="statusline"></p>
 </div>
 </main>

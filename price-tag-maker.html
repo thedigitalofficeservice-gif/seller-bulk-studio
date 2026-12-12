@@ -25,13 +25,14 @@
 <div class="sb"><span class="n">3</span>PDF → print → kaatein</div>
 </div>
 <div class="card"><div id="profileBox" class="profilebox"></div>
-<label>Products paste karein <span class="hint">— har line: Naam, Price, Old Price (optional), SKU (optional)</span></label>
+<label for="pasteText">Products paste karein <span class="hint">— har line: Naam, Price, Old Price (optional), SKU (optional)</span></label>
 <textarea id="pasteText" placeholder="Cotton Kurta, 1999, 2999, KUR-001"></textarea>
 <div class="btnrow"><button class="btn ghost" id="sampleBtn" type="button">Sample bhar dein</button>
-<button class="btn" id="pasteBtn" type="button">Paste se products lein</button></div>
-<label>Ya Excel/CSV dein <span class="hint">(columns: name, price, old price, sku)</span></label>
-<label class="filepick"><span class="fpbtn">Excel/CSV file chunein</span><span class="fpname">Koi file nahi chuni</span><input type="file" id="sheetFile" accept=".csv,.xlsx,.xls"></label>
-<p class="check"><input type="checkbox" id="qrToggle"><span>Barcode ki jagah QR code lagayein</span></p>
+<button class="btn" id="pasteBtn" type="button">Paste se products lein</button>
+<button class="btn ghost" id="templateBtn" type="button">Excel/CSV template download karein</button></div>
+<label for="sheetFile">Ya Excel/CSV dein <span class="hint">(columns: name, price, old price, sku)</span></label>
+<label class="filepick"><span class="fpbtn">Excel/CSV file chunein</span><span class="fpname">Koi file nahi chuni</span><input type="file" id="sheetFile" accept=".csv,.xlsx,.xls" aria-label="Excel/CSV file chunein"></label>
+<label class="check" for="qrToggle"><input type="checkbox" id="qrToggle" aria-label="Barcode ki jagah QR code lagayein"><span>Barcode ki jagah QR code lagayein</span></label>
 <p id="count" class="countbar">0 products</p><div class="scroll" id="preview"></div>
 <div class="btnrow"><button class="btn" id="buildBtn" type="button">🖨 Price Tags PDF banayein</button></div>
 <p id="status" class="statusline"></p>

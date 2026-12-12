@@ -61,14 +61,14 @@
 
 <div class="card" id="profile"><h2>Shop Profile <span class="mut" style="font-weight:600;font-size:14px">(ek dafa bhar lein)</span></h2>
 <p class="mut">Ye profile sirf is device par save hoti hai (browser localStorage). Labels, tags aur invoice par yehi naam aayega.</p>
-<div class="row"><div><label>Shop name *</label><input id="shopName" placeholder="e.g. Ali Traders"></div>
-<div><label>Phone / WhatsApp</label><input id="shopPhone" placeholder="0300 1234567"></div></div>
-<div class="row"><div><label>City</label><input id="shopCity" placeholder="Lahore"></div>
-<div><label>Logo text (chhota naam)</label><input id="logoText" placeholder="AT"></div></div>
-<label>Shop address (invoice/labels ke liye)</label><input id="shopAddress" placeholder="Shop address">
-<div class="row"><div><label>Default courier (sirf label par likhne ke liye)</label><input id="courier" placeholder="TCS / Leopards / M&amp;P"></div>
-<div><label>Default paper</label><select id="paper"><option value="4x6">Thermal 4×6</option><option value="a4">A4</option></select></div></div>
-<p class="btnrow"><button class="btn" id="saveProfile" type="button">Profile save karein</button></p>
+<div class="row"><div><label for="shopName">Shop name *</label><input id="shopName" placeholder="e.g. Ali Traders"></div>
+<div><label for="shopPhone">Phone / WhatsApp</label><input id="shopPhone" placeholder="0300 1234567"></div></div>
+<div class="row"><div><label for="shopCity">City</label><input id="shopCity" placeholder="Lahore"></div>
+<div><label for="logoText">Logo text (chhota naam)</label><input id="logoText" placeholder="AT"></div></div>
+<label for="shopAddress">Shop address (invoice/labels ke liye)</label><input id="shopAddress" placeholder="Shop address">
+<div class="row"><div><label for="courier">Default courier (sirf label par likhne ke liye)</label><input id="courier" placeholder="TCS / Leopards / M&amp;P"></div>
+<div><label for="paper">Default paper</label><select id="paper"><option value="4x6">Thermal 4×6</option><option value="a4">A4</option></select></div></div>
+<p class="btnrow"><button class="btn" id="saveProfile" type="button">Profile save karein</button><button class="btn ghost" id="resetProfile" type="button">Profile delete/reset karein</button></p>
 <p id="profileStatus" class="statusline"></p>
 </div>
 
@@ -84,5 +84,32 @@
 </main>
 <footer><div class="fbox"><span class="fbrand">Seller Bulk Studio</span><span>— free seller tools. Labels sirf print ke liye hain; courier booking aur COD payment courier/seller ke darmiyan hai, is site se nahi hoti.</span></div></footer>
 <script src="assets/common.js"></script>
-<script>document.addEventListener("DOMContentLoaded",function(){SBS.fillProfileForm();document.getElementById("saveProfile").addEventListener("click",function(){SBS.readProfileForm();document.getElementById("profileStatus").textContent="Save ho gaya ✓ Ab labels/tags/invoice par yehi profile aayegi."})});</script>
+<script>document.addEventListener("DOMContentLoaded",function(){
+SBS.fillProfileForm();
+var st=document.getElementById("profileStatus"),nameEl=document.getElementById("shopName");
+document.getElementById("saveProfile").addEventListener("click",function(){
+  if(!nameEl.value.trim()){
+    nameEl.classList.add("invalid");nameEl.focus();
+    SBS.setStatus(st,"Shop name khaali hai — pehle shop ka naam likhein, phir save karein.",true);
+    return;
+  }
+  nameEl.classList.remove("invalid");
+  var phone=document.getElementById("shopPhone").value.trim();
+  if(phone&&!SBS.validate.parsePhone(phone).ok){
+    SBS.setStatus(st,SBS.validate.parsePhone(phone).error,true);
+    document.getElementById("shopPhone").classList.add("invalid");
+    return;
+  }
+  document.getElementById("shopPhone").classList.remove("invalid");
+  SBS.readProfileForm();
+  SBS.setStatus(st,"Save ho gaya ✓ Ab labels/tags/invoice par yehi profile aayegi.",false);
+});
+nameEl.addEventListener("input",function(){if(nameEl.value.trim()){nameEl.classList.remove("invalid");if(st.classList.contains("err"))SBS.setStatus(st,"",false)}});
+document.getElementById("resetProfile").addEventListener("click",function(){
+  SBS.clearProfile();
+  ["shopName","shopPhone","shopCity","shopAddress","logoText","courier"].forEach(function(id){document.getElementById(id).value=""});
+  document.getElementById("paper").value="4x6";
+  SBS.setStatus(st,"Profile delete ho gayi — ab khaali hai. Nayi profile bhar kar save kar lein.",false);
+});
+});</script>
 </body></html>

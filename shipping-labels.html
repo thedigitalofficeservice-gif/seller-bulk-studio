@@ -25,13 +25,14 @@
 <div class="sb"><span class="n">3</span>PDF → 100% print</div>
 </div>
 <div class="card"><div id="profileBox" class="profilebox"></div>
-<label>Orders paste karein (WhatsApp/Daraz text) <span class="hint">— har order ke darmiyan khaali line</span></label>
+<label for="pasteText">Orders paste karein (WhatsApp/Daraz text) <span class="hint">— har order ke darmiyan khaali line</span></label>
 <textarea id="pasteText" placeholder="Name: Ali Raza&#10;Phone: 03001234567&#10;Address: House 12, Street 4, Gulberg&#10;City: Lahore&#10;COD: 2500&#10;Order: ORD-1001"></textarea>
 <div class="btnrow"><button class="btn ghost" id="sampleBtn" type="button">Sample bhar dein</button>
-<button class="btn" id="pasteBtn" type="button">Paste se orders lein</button></div>
-<label>Ya Excel/CSV file dein <span class="hint">(columns: name, phone, address, city, cod, awb/order)</span></label>
-<label class="filepick"><span class="fpbtn">Excel/CSV file chunein</span><span class="fpname">Koi file nahi chuni</span><input type="file" id="sheetFile" accept=".csv,.xlsx,.xls"></label>
-<p class="check"><input type="checkbox" id="qrToggle"><span>Har label par QR code bhi lagayein</span></p>
+<button class="btn" id="pasteBtn" type="button">Paste se orders lein</button>
+<button class="btn ghost" id="templateBtn" type="button">Excel/CSV template download karein</button></div>
+<label for="sheetFile">Ya Excel/CSV file dein <span class="hint">(columns: name, phone, address, city, cod, awb/order)</span></label>
+<label class="filepick"><span class="fpbtn">Excel/CSV file chunein</span><span class="fpname">Koi file nahi chuni</span><input type="file" id="sheetFile" accept=".csv,.xlsx,.xls" aria-label="Excel/CSV file chunein"></label>
+<label class="check" for="qrToggle"><input type="checkbox" id="qrToggle" aria-label="Har label par QR code bhi lagayein"><span>Har label par QR code bhi lagayein</span></label>
 <p id="count" class="countbar">0 orders</p>
 <div class="scroll" id="preview"></div>
 <div class="btnrow"><button class="btn" id="pdf4x6" type="button">🖨 4×6 Thermal PDF</button>

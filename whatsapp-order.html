@@ -26,30 +26,33 @@
 <div class="sb"><span class="n">3</span>Label · Invoice · Summary</div>
 </div>
 <div class="card"><div id="profileBox" class="profilebox"></div>
-<label>WhatsApp chat order paste karein <span class="hint">— Roman Urdu, English ya Urdu script, jaisa customer ne bheja. Zyada orders hon to darmiyan mein <span class="kbd">---</span> laga dein.</span></label>
+<label for="pasteText">WhatsApp chat order paste karein <span class="hint">— Roman Urdu, English ya Urdu script, jaisa customer ne bheja. Zyada orders hon to darmiyan mein <span class="kbd">---</span> laga dein.</span></label>
 <textarea id="pasteText" style="min-height:170px" placeholder="Mera naam Ali Raza hai&#10;2 Cotton Kurta chahiye, price 1999 each&#10;Delivery charges 250&#10;Total 4248&#10;Address: House 12, Street 4, Gulberg&#10;City: Lahore&#10;Phone: 0300-1234567"></textarea>
 <div class="btnrow"><button class="btn ghost" id="sampleBtn" type="button">Sample order try karein</button>
 <button class="btn" id="pasteBtn" type="button">Order parhein →</button></div>
 </div>
-<div class="card" id="checkCard"><h2>Details check karein <span class="mut" style="font-weight:600;font-size:14px">(peelay khaanay khaali hain — bhar lein)</span></h2>
+<div class="card" id="checkCard"><h2>Details check karein <span class="mut" id="missingHint" style="font-weight:600;font-size:14px">(peelay khaanay khaali hain — bhar lein)</span></h2>
 <div class="btnrow" id="orderTabs" style="display:none"></div>
-<div class="row"><div><label>Customer name</label><input id="fName"></div>
-<div><label>Phone / WhatsApp</label><input id="fPhone"></div></div>
-<label>Address</label><input id="fAddress">
-<div class="row"><div><label>City</label><input id="fCity"></div>
-<div><label>Order ID / AWB <span class="hint">(optional, barcode ke liye)</span></label><input id="fAwb" placeholder="ORD-1001"></div></div>
-<label>Items <span class="hint">— har line: Naam, Quantity, Price</span></label>
+<div class="row"><div><label for="fName">Customer name</label><input id="fName"></div>
+<div><label for="fPhone">Phone / WhatsApp</label><input id="fPhone"></div></div>
+<label for="fAddress">Address</label><input id="fAddress">
+<div class="row"><div><label for="fCity">City</label><input id="fCity"></div>
+<div><label for="fAwb">Order ID / AWB <span class="hint">(optional, barcode ke liye)</span></label><input id="fAwb" placeholder="ORD-1001"></div></div>
+<label for="fItems">Items <span class="hint">— har line: Naam, Quantity, Price</span></label>
 <textarea id="fItems" placeholder="Cotton Kurta, 2, 1999"></textarea>
-<div class="row"><div><label>Delivery charges (Rs)</label><input id="fDelivery" type="number" placeholder="0"></div>
-<div><label>Total / COD (Rs)</label><input id="fTotal" type="number" placeholder="0"></div></div>
+<div class="row"><div><label for="fDelivery">Delivery charges (Rs)</label><input id="fDelivery" type="number" placeholder="0"></div>
+<div><label for="fTotal">Total / COD (Rs)</label><input id="fTotal" type="number" placeholder="0"></div></div>
 <p id="notesLine" class="note" style="display:none"></p>
+<div id="waErrors"></div>
 <h2 style="margin-top:20px">Ab ye teen cheezein banayein</h2>
-<div class="btnrow"><button class="btn" id="label4x6" type="button">🖨 Shipping Label 4×6 PDF</button>
-<button class="btn alt" id="labelA4" type="button">Label A4 PDF</button>
-<button class="btn amber" id="invoiceBtn" type="button">🧾 Invoice PDF</button></div>
-<label>Order confirmation summary <span class="hint">— copy karke WhatsApp chat mein customer ko bhej dein</span></label>
+<div class="btnrow"><button class="btn" id="label4x6" type="button" disabled>🖨 Shipping Label 4×6 PDF</button>
+<button class="btn alt" id="labelA4" type="button" disabled>Label A4 PDF</button>
+<button class="btn amber" id="invoiceBtn" type="button" disabled>🧾 Invoice PDF</button></div>
+<label for="summaryText">Order confirmation summary <span class="hint">— copy karke WhatsApp chat mein customer ko bhej dein</span></label>
 <textarea id="summaryText" style="min-height:210px" readonly></textarea>
-<div class="btnrow"><button class="btn" id="copyBtn" type="button">📋 Summary copy karein</button></div>
+<div class="btnrow"><button class="btn" id="copyBtn" type="button" disabled>📋 Summary copy karein</button>
+<a class="btn alt" id="shareBtn" target="_blank" rel="noopener" aria-disabled="true">WhatsApp par bhejein</a></div>
+<p class="note">“WhatsApp par bhejein” dabane par summary WhatsApp mein khulegi — bhejna aap ke haath mein hai, is site se kuch upload nahi hota.</p>
 <p id="status" class="statusline"></p>
 <p class="note"><strong>Print hamesha 100% (Actual Size) par karein</strong> — “Fit to page” band rakhein. Urdu/Roman naam aur address jaisa likhenge waisa hi label aur invoice par aayega. Zyada orders paste kiye hon to label PDF mein sab orders aayenge; invoice aur summary selected order ki banti hai.</p>
 </div>

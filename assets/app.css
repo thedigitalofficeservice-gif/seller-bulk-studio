@@ -301,3 +301,48 @@ tbody tr:hover td{background:#eef6ff}
   .thumbs{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}
   .filepick{flex-wrap:wrap}
 }
+
+/* ===== v4 QA fixes (2026-12-12): validation errors, contrast, 360px ===== */
+:root{--faint:#5f7189}
+label .hint{color:#5f7189}
+.tool .meta{color:#5f7189}
+.btn.amber{background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#3f2703}
+.flabel{display:block;font-size:13px;font-weight:800;margin:14px 0 5px;color:var(--ink)}
+.flabel .hint{font-weight:500;color:#5f7189}
+.errbox{background:#fdecec;border:1.5px solid #f3b3b3;border-left:5px solid #dc2626;border-radius:12px;padding:12px 15px;font-size:13.5px;line-height:1.55;margin:12px 0;color:#7f1d1d}
+.errbox b{color:#991b1b}
+.errbox ul{margin:6px 0 0;padding-left:19px}
+.errbox li{margin:3px 0}
+.statusline.err:not(:empty){background:#fdecec;border:1px solid #f3b3b3;color:#991b1b}
+tr.badrow td{background:#fdecec!important}
+td.badcell{outline:2px solid #dc2626;outline-offset:-2px;font-weight:700;color:#991b1b}
+input.invalid,select.invalid,textarea.invalid{border-color:#dc2626!important;background:#fff5f5}
+.codecard.badcode{border-color:#f3b3b3;background:#fff5f5}
+a.btn:not([href]){opacity:.45;pointer-events:none;cursor:not-allowed}
+/* Hero float badge clipped by hero overflow:hidden on desktop */
+.heromock{margin-top:16px}
+.floatbadge{right:8px;top:-12px;max-width:calc(100% - 16px);white-space:normal;text-align:center}
+@media(max-width:400px){
+  main{padding:14px 10px 6px}
+  .card{padding:15px 13px;border-radius:15px}
+  h1{font-size:22px}
+  .hero{padding:22px 16px 18px;border-radius:19px}
+  .hero h1{font-size:25px}
+  .hero p{font-size:14.5px}
+  .trust .t{min-width:118px;padding:9px 11px}
+  .trust .t b{font-size:16px}
+  .presets{grid-template-columns:repeat(auto-fit,minmax(138px,1fr))}
+  .grid{grid-template-columns:1fr}
+  .tool{padding:17px}
+  .stepbar .sb{min-width:0;flex:1 1 100%}
+  .mockrow{flex-wrap:wrap}
+  .mockchip{flex:1 1 30%}
+  .floatbadge{font-size:11px;padding:6px 10px}
+  nav.tabs a{padding:7px 10px;font-size:12.5px}
+  .brand{font-size:18px}
+  table{font-size:12.5px}
+  th,td{padding:7px 8px}
+  .btn{padding:11px 14px;font-size:14px}
+  .codegrid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+  .invtot{gap:10px;justify-content:flex-start}
+}

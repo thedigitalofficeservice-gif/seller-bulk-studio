@@ -4,6 +4,7 @@
 var KEY="sbs_profile_v1";
 function loadProfile(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
 function saveProfile(p){try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){}}
+function clearProfile(){try{localStorage.removeItem(KEY)}catch(e){}}
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function fmtKB(n){if(n<1024)return n+" B";if(n<1048576)return (n/1024).toFixed(1)+" KB";return (n/1048576).toFixed(2)+" MB"}
@@ -29,7 +30,14 @@ function rowsToObjects(rows){
   return{headers:headers,items:items};
 }
 /* Read Excel/CSV file via SheetJS if present, else CSV text. cb(items, headers) */
+function sheetFileError(file){
+  var name=(file&&file.name)||"file";
+  if(!/\.(csv|xlsx|xls)$/i.test(name))return "\u201C"+name+"\u201D Excel/CSV file nahi hai — sirf .csv, .xlsx ya .xls file dein. Purana data waisa hi rakha hai.";
+  return null;
+}
 function readSheetFile(file,cb){
+  var typeErr=sheetFileError(file);
+  if(typeErr){cb(null,null,new Error(typeErr));return}
   var name=(file.name||"").toLowerCase();
   if((name.endsWith(".xlsx")||name.endsWith(".xls"))&&window.XLSX){
     var fr=new FileReader();
@@ -97,7 +105,7 @@ function pdfText(doc,text,x,y,wMM,pt,bold,maxLines){
   return lines.length*pt*0.45;
 }
 /* Styled file pickers: show chosen file name next to the button. */
-document.addEventListener("DOMContentLoaded",function(){
+if(typeof document!=="undefined")document.addEventListener("DOMContentLoaded",function(){
   document.querySelectorAll(".filepick input[type=file]").forEach(function(inp){
     inp.addEventListener("change",function(){
       var lab=inp.closest(".filepick"),nm=lab?lab.querySelector(".fpname"):null;
@@ -105,5 +113,152 @@ document.addEventListener("DOMContentLoaded",function(){
     });
   });
 });
-window.SBS={loadProfile:loadProfile,saveProfile:saveProfile,$:$,esc:esc,fmtKB:fmtKB,downloadBlob:downloadBlob,parseCSV:parseCSV,rowsToObjects:rowsToObjects,readSheetFile:readSheetFile,pick:pick,safeName:safeName,fillProfileForm:fillProfileForm,readProfileForm:readProfileForm,profileSummaryHTML:profileSummaryHTML,hasUrdu:hasUrdu,pdfText:pdfText};
+
+/* ---------- Shared validation (QA fix 2026-12-12) ----------
+   Money/phone/qty checks shared by Labels, WhatsApp Order, Price Tags, Invoice.
+   Rules: never flip a negative to positive, never silently turn "abc" into 0
+   or a bad quantity into 1 — return a Roman Urdu error the user can act on.
+   Money cap: Rs 10,000,000 (1 crore) — above that is treated as a typo. */
+var MAX_MONEY=10000000,MAX_QTY=100000;
+function cleanMoneyRaw(raw){
+  return String(raw==null?"":raw).trim()
+    .replace(/^(rs\.?|pkr|روپے)\s*/i,"").replace(/\s*(\/-|rs\.?|rupees|rupay|روپے)$/i,"")
+    .replace(/,/g,"").trim();
+}
+function parseMoney(raw,label,opts){
+  opts=opts||{};label=label||"Amount";
+  var s=cleanMoneyRaw(raw);
+  if(s===""){
+    if(opts.allowEmpty)return{ok:true,value:0,empty:true};
+    return{ok:false,empty:true,error:label+" khaali hai — amount likhein (masalan 2500)."};
+  }
+  if(/^-/.test(s))return{ok:false,error:label+" negative nahi ho sakta ("+String(raw).trim()+") — sahi amount likhein."};
+  if(!/^\d+(\.\d{1,2})?$/.test(s))return{ok:false,error:label+" number mein likhein (masalan 2500) — “"+String(raw).trim()+"” samajh nahi aaya."};
+  var v=Number(s);
+  if(v>MAX_MONEY)return{ok:false,error:label+" bohat zyada lag raha hai (Rs 1 crore se upar) — ghalti check karein."};
+  return{ok:true,value:v};
+}
+function parseQty(raw,label){
+  label=label||"Quantity";
+  var s=String(raw==null?"":raw).trim();
+  if(s==="")return{ok:false,empty:true,error:label+" khaali hai — quantity likhein (masalan 2)."};
+  if(/^-/.test(s))return{ok:false,error:label+" negative nahi ho sakti ("+s+") — 1 ya zyada likhein."};
+  if(!/^\d+$/.test(s))return{ok:false,error:label+" poora number likhein (masalan 2) — “"+s+"” theek nahi."};
+  var v=Number(s);
+  if(v<1)return{ok:false,error:label+" kam az kam 1 honi chahiye."};
+  if(v>MAX_QTY)return{ok:false,error:label+" bohat zyada lag rahi hai — check karein."};
+  return{ok:true,value:v};
+}
+function parsePhone(raw){
+  var s=String(raw==null?"":raw).trim();
+  if(s==="")return{ok:false,empty:true,error:"Phone number khaali hai — 03xx-xxxxxxx format mein likhein."};
+  var d=s.replace(/[\s\-()]/g,"");
+  if(/^\+92/.test(d))d="0"+d.slice(3);
+  else if(/^0092/.test(d))d="0"+d.slice(4);
+  else if(/^92\d{10}$/.test(d))d="0"+d.slice(2);
+  if(!/^03\d{9}$/.test(d))return{ok:false,error:"Phone number theek nahi (“"+s+"”) — Pakistani mobile 03xx-xxxxxxx format mein likhein."};
+  return{ok:true,value:d};
+}
+function checkName(raw,label){
+  if(!String(raw==null?"":raw).trim())return{ok:false,empty:true,error:(label||"Naam")+" khaali hai — naam likhein."};
+  return{ok:true,value:String(raw).trim()};
+}
+function rowLabel(i){return "Row "+(i+1)+": "}
+function validateLabelOrders(orders){
+  var errors=[],rowErrors={},badCells={};
+  (orders||[]).forEach(function(o,i){
+    var errs=[],cells={};
+    var n=checkName(o.name,"Customer name");if(!n.ok){errs.push(rowLabel(i)+n.error);cells.name=1}
+    var ph=parsePhone(o.phone);if(!ph.ok){errs.push(rowLabel(i)+ph.error);cells.phone=1}
+    var cod=parseMoney(o.cod,"COD",{allowEmpty:true});if(!cod.ok){errs.push(rowLabel(i)+cod.error);cells.cod=1}
+    if(errs.length){rowErrors[i]=errs;badCells[i]=cells;errors=errors.concat(errs)}
+  });
+  return{ok:errors.length===0,errors:errors,rowErrors:rowErrors,badCells:badCells};
+}
+function validateProducts(products){
+  var errors=[],rowErrors={},badCells={};
+  (products||[]).forEach(function(p,i){
+    var errs=[],cells={};
+    var n=checkName(p.name,"Product name");if(!n.ok){errs.push(rowLabel(i)+n.error);cells.name=1}
+    var pr=parseMoney(p.price,"Price");
+    if(!pr.ok){errs.push(rowLabel(i)+pr.error);cells.price=1}
+    else if(pr.value<=0){errs.push(rowLabel(i)+"Price 0 se zyada honi chahiye.");cells.price=1}
+    if(String(p.old==null?"":p.old).trim()!==""){
+      var old=parseMoney(p.old,"Old price");
+      if(!old.ok){errs.push(rowLabel(i)+old.error);cells.old=1}
+      else if(pr.ok&&old.value<=pr.value){errs.push(rowLabel(i)+"Old price, price se zyada honi chahiye (SALE ke liye) — warna old price khaali chor dein.");cells.old=1}
+    }
+    if(errs.length){rowErrors[i]=errs;badCells[i]=cells;errors=errors.concat(errs)}
+  });
+  return{ok:errors.length===0,errors:errors,rowErrors:rowErrors,badCells:badCells};
+}
+function itemRaw(it,field){
+  if(it[field+"Raw"]!=null)return it[field+"Raw"];
+  return it[field]==null?"":String(it[field]);
+}
+function validateItems(items){
+  var errors=[],rowErrors={},badCells={},subtotal=0;
+  if(!items||!items.length)errors.push("Items khaali hain — kam az kam ek item likhein (Naam, Quantity, Price).");
+  (items||[]).forEach(function(it,i){
+    var errs=[],cells={};
+    var n=checkName(it.name,"Item name");if(!n.ok){errs.push(rowLabel(i)+n.error);cells.name=1}
+    var q=parseQty(itemRaw(it,"qty"));if(!q.ok){errs.push(rowLabel(i)+q.error);cells.qty=1}
+    var pr=parseMoney(itemRaw(it,"price"),"Price");if(!pr.ok){errs.push(rowLabel(i)+pr.error);cells.price=1}
+    if(q.ok&&pr.ok)subtotal+=q.value*pr.value;
+    if(errs.length){rowErrors[i]=errs;badCells[i]=cells;errors=errors.concat(errs)}
+  });
+  return{ok:errors.length===0,errors:errors,rowErrors:rowErrors,badCells:badCells,subtotal:subtotal};
+}
+function validateInvoiceData(d){
+  var errors=[];
+  var n=checkName(d.custName,"Customer name");if(!n.ok)errors.push(n.error);
+  if(String(d.custPhone==null?"":d.custPhone).trim()!==""){
+    var ph=parsePhone(d.custPhone);if(!ph.ok)errors.push(ph.error);
+  }
+  var del=parseMoney(d.deliveryRaw,"Delivery charges",{allowEmpty:true});
+  if(!del.ok)errors.push(del.error);
+  var items=validateItems(d.rows);
+  errors=errors.concat(items.errors);
+  return{ok:errors.length===0,errors:errors,items:items,delivery:del.ok?del.value:0,
+    subtotal:items.subtotal,grandTotal:items.subtotal+(del.ok?del.value:0)};
+}
+function validateWhatsAppOrder(o){
+  var errors=[];
+  var n=checkName(o.name,"Customer name");if(!n.ok)errors.push(n.error);
+  var ph=parsePhone(o.phone);if(!ph.ok)errors.push(ph.error);
+  var items=validateItems(o.items);errors=errors.concat(items.errors);
+  var del=parseMoney(o.deliveryRaw!=null?o.deliveryRaw:o.delivery,"Delivery charges",{allowEmpty:true});
+  if(!del.ok)errors.push(del.error);
+  var tot=parseMoney(o.totalRaw!=null?o.totalRaw:o.total,"Total / COD");
+  if(!tot.ok)errors.push(tot.error);
+  else if(tot.value<=0)errors.push("Total / COD 0 se zyada hona chahiye.");
+  var expected=items.subtotal+(del.ok?del.value:0);
+  if(items.ok&&del.ok&&tot.ok&&tot.value>0&&Math.abs(tot.value-expected)>0.5){
+    errors.push("Total match nahi karta: items Rs "+items.subtotal.toLocaleString("en-PK")+
+      " + delivery Rs "+(del.value).toLocaleString("en-PK")+" = Rs "+expected.toLocaleString("en-PK")+
+      ", lekin Total mein Rs "+tot.value.toLocaleString("en-PK")+" likha hai — total ya items theek karein.");
+  }
+  return{ok:errors.length===0,errors:errors,items:items,subtotal:items.subtotal,
+    delivery:del.ok?del.value:0,total:tot.ok?tot.value:0,expected:expected};
+}
+function plural(n,one,many){return n+" "+(n===1?one:many)}
+function setStatus(el,msg,isErr){
+  if(!el)return;
+  el.textContent=msg||"";
+  el.classList.toggle("err",!!isErr&&!!msg);
+}
+function errBoxHTML(errors,title){
+  if(!errors||!errors.length)return"";
+  var show=errors.slice(0,12);
+  var h='<div class="errbox" role="alert"><b>'+esc(title||"Ye ghaltiyan theek karein, phir PDF banega:")+'</b><ul>';
+  show.forEach(function(e){h+="<li>"+esc(e)+"</li>"});
+  if(errors.length>show.length)h+="<li>… aur "+(errors.length-show.length)+" ghaltiyan</li>";
+  return h+"</ul></div>";
+}
+var validate={parseMoney:parseMoney,parseQty:parseQty,parsePhone:parsePhone,checkName:checkName,
+  validateLabelOrders:validateLabelOrders,validateProducts:validateProducts,
+  validateItems:validateItems,validateInvoiceData:validateInvoiceData,
+  validateWhatsAppOrder:validateWhatsAppOrder,MAX_MONEY:MAX_MONEY};
+if(typeof window!=="undefined")window.SBS={loadProfile:loadProfile,saveProfile:saveProfile,$:$,esc:esc,fmtKB:fmtKB,downloadBlob:downloadBlob,parseCSV:parseCSV,rowsToObjects:rowsToObjects,readSheetFile:readSheetFile,pick:pick,safeName:safeName,fillProfileForm:fillProfileForm,readProfileForm:readProfileForm,profileSummaryHTML:profileSummaryHTML,hasUrdu:hasUrdu,pdfText:pdfText,validate:validate,plural:plural,setStatus:setStatus,errBoxHTML:errBoxHTML,sheetFileError:sheetFileError,clearProfile:clearProfile};
+if(typeof module!=="undefined"&&module.exports){module.exports={validate:validate,parseCSV:parseCSV,rowsToObjects:rowsToObjects,pick:pick,plural:plural,sheetFileError:sheetFileError}}
 })();

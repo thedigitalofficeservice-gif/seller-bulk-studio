@@ -1,7 +1,9 @@
-/* Shipping Labels — paste text or Excel/CSV → 4×6 + A4 PDFs. Labels only, NO courier booking. */
+/* Shipping Labels — paste text or Excel/CSV → 4×6 + A4 PDFs. Labels only, NO courier booking.
+   QA fix 2026-12-12: shared validation before PDF (phone/COD/name), row errors
+   highlighted, wrong file type never wipes loaded orders. */
 (function(){
 "use strict";
-var S=window.SBS,$=S.$;
+var S=window.SBS,$=S.$,V=S.validate;
 var orders=[];
 function normOrder(o){
   return{
@@ -36,7 +38,7 @@ function parsePasted(text){
       }
     });
     return o;
-  }).filter(function(o){return o.name||o.phone||o.address});
+  }).filter(function(o){return o.name||o.phone||o.address||o.cod});
 }
 function barcodeDataURL(value){
   var c=document.createElement("canvas");
@@ -61,14 +63,23 @@ function drawLabel(doc,x,y,w,h,o,p,bc,qr){
   cy+=S.pdfText(doc,(o.name||"—").slice(0,30),cx,cy,w-8,11,true,1)+0.6;
   cy+=S.pdfText(doc,(o.address||"")+(o.city?" — "+o.city:""),cx,cy,w-8,9,false,3)+1;
   if(o.phone){cy+=S.pdfText(doc,o.phone,cx,cy,w-8,11,true,1)+0.8}
-  if(o.cod){doc.setFont("helvetica","bold");doc.setFontSize(15);doc.text("COD: Rs "+String(o.cod).replace(/[^0-9.]/g,""),cx,cy);cy+=6}
+  var cod=V.parseMoney(o.cod,"COD",{allowEmpty:true});
+  if(cod.ok&&!cod.empty){doc.setFont("helvetica","bold");doc.setFontSize(15);doc.text("COD: Rs "+cod.value.toLocaleString("en-PK"),cx,cy);cy+=6}
   if(bc){try{doc.addImage(bc,"PNG",cx,Math.min(cy,y+h-20),Math.min(w-8,62),16)}catch(e){}}
   if(qr){try{doc.addImage(qr,"PNG",x+w-24,y+h-24,20,20)}catch(e){}}
   doc.setFont("helvetica","normal");doc.setFontSize(6.5);
   doc.text("Label only — courier booking seller khud karega.",cx,y+h-2.5);
 }
 async function buildPDF(mode){
-  if(!orders.length){$("status").textContent="Pehle orders add karein (paste ya Excel).";return}
+  if(mode!=="test"){
+    if(!orders.length){S.setStatus($("status"),"Pehle orders add karein (paste ya Excel).",true);return}
+    var v=V.validateLabelOrders(orders);
+    if(!v.ok){
+      renderOrders();
+      S.setStatus($("status"),"PDF nahi bana — pehle ye ghaltiyan theek karein: "+v.errors[0]+(v.errors.length>1?" (aur "+(v.errors.length-1)+" ghaltiyan neeche laal rows mein hain)":""),true);
+      return;
+    }
+  }
   var p=S.loadProfile(),useQR=$("qrToggle").checked;
   var jsPDF=window.jspdf.jsPDF,doc;
   var bcs=[],qrs=[];
@@ -93,25 +104,58 @@ async function buildPDF(mode){
     doc.setFontSize(9);doc.text("100mm",55,148);doc.text("100mm",118,102);
     doc.save("label-alignment-test.pdf");
   }
-  $("status").textContent="PDF tayyar hai — download ho gaya hoga. Print hamesha 100% par karein.";
+  S.setStatus($("status"),"PDF tayyar hai — download ho gaya hoga. Print hamesha 100% par karein.",false);
 }
 function renderOrders(){
-  $("count").textContent=orders.length+" orders";
-  if(!orders.length){$("preview").innerHTML='<div class="empty">Abhi koi order nahi — paste karein, sample bharein, ya Excel/CSV file dein. Yahan preview dikhega.</div>';return}
-  var html="<table><tr><th>Name</th><th>Phone</th><th>Address</th><th>City</th><th>COD</th><th>AWB/Order</th></tr>";
-  orders.slice(0,30).forEach(function(o){html+="<tr><td>"+S.esc(o.name)+"</td><td>"+S.esc(o.phone)+"</td><td>"+S.esc(o.address)+"</td><td>"+S.esc(o.city)+"</td><td>"+S.esc(o.cod)+"</td><td>"+S.esc(o.awb)+"</td></tr>"});
+  $("count").textContent=S.plural(orders.length,"order","orders");
+  if(!orders.length){$("preview").innerHTML='<div class="empty">Abhi koi order nahi — paste karein, sample bharein, ya Excel/CSV file dein. Yahan preview dikhega.</div>';return null}
+  var v=V.validateLabelOrders(orders);
+  var html=S.errBoxHTML(v.errors,"Ye ghaltiyan theek karein, phir PDF banega:");
+  html+="<table><tr><th>Name</th><th>Phone</th><th>Address</th><th>City</th><th>COD</th><th>AWB/Order</th></tr>";
+  orders.slice(0,30).forEach(function(o,i){
+    var bad=v.badCells[i]||{};
+    function td(field,val){return '<td'+(bad[field]?' class="badcell"':"")+">"+S.esc(val)+"</td>"}
+    html+='<tr'+(v.rowErrors[i]?' class="badrow"':"")+">"+td("name",o.name)+td("phone",o.phone)+td("address",o.address)+td("city",o.city)+td("cod",o.cod)+td("awb",o.awb)+"</tr>";
+  });
   if(orders.length>30)html+="<tr><td colspan='6'>… aur "+(orders.length-30)+" orders (sab PDF mein jayenge)</td></tr>";
   $("preview").innerHTML=html+"</table>";
+  return v;
+}
+function reportLoaded(source){
+  var v=renderOrders();
+  if(!orders.length){S.setStatus($("status"),source+" se koi order nahi mila — format check karein (Name, Phone, Address, City, COD).",true);return}
+  if(v&&!v.ok)S.setStatus($("status"),S.plural(orders.length,"order","orders")+" "+source+" se milay, lekin "+S.plural(v.errors.length,"ghalti hai","ghaltiyan hain")+" — neeche laal rows theek karein, PDF tab banega.",true);
+  else S.setStatus($("status"),S.plural(orders.length,"order","orders")+" "+source+" se milay. Preview check karke PDF banayein.",false);
 }
 function init(){
   if(!$("pasteBtn"))return;
   $("profileBox").innerHTML=S.profileSummaryHTML();
-  $("pasteBtn").addEventListener("click",function(){orders=parsePasted($("pasteText").value);renderOrders();$("status").textContent=orders.length+" orders paste se milay."});
-  $("sheetFile").addEventListener("change",function(){var f=$("sheetFile").files[0];if(!f)return;
-    S.readSheetFile(f,function(items,headers,err){if(err||!items){$("status").textContent="File parhi nahi gayi.";return}orders=items.map(normOrder).filter(function(o){return o.name||o.phone||o.address});renderOrders();$("status").textContent=orders.length+" orders file se milay."})});
+  $("pasteBtn").addEventListener("click",function(){
+    var parsed=parsePasted($("pasteText").value);
+    if(!parsed.length){S.setStatus($("status"),"Paste mein koi order samajh nahi aaya — format check karein (Name:, Phone:, Address:, City:, COD:). Purane orders waisay hi hain.",true);return}
+    orders=parsed;reportLoaded("paste");
+  });
+  $("sheetFile").addEventListener("change",function(){
+    var f=$("sheetFile").files[0];if(!f)return;
+    S.readSheetFile(f,function(items,headers,err){
+      $("sheetFile").value="";
+      if(err||!items){S.setStatus($("status"),err?err.message:"File parhi nahi gayi. Purane orders waisay hi hain.",true);return}
+      var known=(headers||[]).some(function(h){return ["name","customer","customer name","buyer","receiver","phone","mobile","contact","number","whatsapp"].indexOf(h)>=0});
+      var mapped=items.map(normOrder).filter(function(o){return o.name||o.phone||o.address||o.cod});
+      if(!known||!mapped.length){
+        S.setStatus($("status"),"“"+f.name+"” se koi order nahi mila — columns check karein (name, phone, address, city, cod, awb). Purane orders waisay hi hain.",true);
+        return;
+      }
+      orders=mapped;reportLoaded("file");
+    })});
   $("sampleBtn").addEventListener("click",function(){
     $("pasteText").value="Name: Ali Raza\nPhone: 03001234567\nAddress: House 12, Street 4, Gulberg\nCity: Lahore\nCOD: 2500\nOrder: ORD-1001\n\nName: Sara Khan\nPhone: 03219876543\nAddress: Flat 5B, Clifton Block 2\nCity: Karachi\nCOD: 1800\nOrder: ORD-1002";
     $("pasteBtn").click();
+  });
+  var tpl=$("templateBtn");
+  if(tpl)tpl.addEventListener("click",function(){
+    S.downloadBlob(new Blob(["name,phone,address,city,cod,awb\nAli Raza,03001234567,\"House 12, Street 4, Gulberg\",Lahore,2500,ORD-1001\n"],{type:"text/csv"}),"shipping-labels-template.csv");
+    S.setStatus($("status"),"Template download ho gaya — Excel mein khol kar orders bhar lein, phir wohi file yahan dein.",false);
   });
   $("pdf4x6").addEventListener("click",function(){buildPDF("4x6")});
   $("pdfA4").addEventListener("click",function(){buildPDF("a4")});

@@ -9,15 +9,52 @@ var PRESETS={
   custom:{w:1200,h:1200,minKB:0,maxKB:500,pad:"#ffffff",label:"Custom"}
 };
 function preset(){return PRESETS[$("preset").value]||PRESETS.daraz}
-function syncPresetUI(){var p=preset();$("cw").value=p.w;$("ch").value=p.h;$("minKB").value=p.minKB;$("maxKB").value=p.maxKB}
+var PRESET_NOTES={
+  daraz:'<strong>Daraz preset source:</strong> BatchSet Daraz guide (updated Sep 2026, Daraz University guidelines ki reading: 1:1, white background, JPEG/PNG; 1024px+ aur ~100KB–1MB recommended). Kuch sources max 3MB / 5MB kehte hain — sources disagree karte hain. <strong>Upload se pehle Seller Center mein current rules check karein.</strong> Safed background ke liye photo ko white par pad kiya jata hai (crop nahi, product kata nahi jata).',
+  whatsapp:'<strong>WhatsApp preset source:</strong> WhatsApp catalogue ke liye square 1080×1080 JPEG preset (checked 2026-12-05, competitor preset pages ki reading). WhatsApp ke rules badal sakte hain — <strong>catalogue upload se pehle current limits check kar lein.</strong> Photo white background par pad hoti hai (crop nahi).',
+  custom:'<strong>Custom size:</strong> apni width, height aur KB band khud likhein. Width/height 0 se zyada hon, aur Min KB, Max KB se zyada na ho (0 = koi limit nahi).'
+};
+function syncPresetNote(){var n=$("presetNote");if(n)n.innerHTML=PRESET_NOTES[$("preset").value]||PRESET_NOTES.daraz}
+function syncPresetUI(){var p=preset();$("cw").value=p.w;$("ch").value=p.h;$("minKB").value=p.minKB;$("maxKB").value=p.maxKB;syncPresetNote();validateCustom(false)}
+/* Custom values validation: width/height > 0, minKB <= maxKB (0 = no limit). */
+function validateCustom(showMsg){
+  var errs=[];
+  function num(id,label,min,max){
+    var el=$(id),raw=el.value.trim(),v=Number(raw);
+    var bad=raw===""||!/^\d+$/.test(raw)||v<min||v>max;
+    el.classList.toggle("invalid",bad);
+    if(bad)errs.push(label+" theek likhein ("+min+"–"+max+") — \u201C"+raw+"\u201D theek nahi.");
+    return bad?NaN:v;
+  }
+  var W=num("cw","Width",1,10000),H=num("ch","Height",1,10000);
+  var minKB=num("minKB","Min KB",0,10240),maxKB=num("maxKB","Max KB",0,10240);
+  if(!isNaN(minKB)&&!isNaN(maxKB)&&maxKB>0&&minKB>maxKB){
+    errs.push("Min KB ("+minKB+") Max KB ("+maxKB+") se zyada hai — Min KB chhota ya Max KB bara karein.");
+    $("minKB").classList.add("invalid");$("maxKB").classList.add("invalid");
+  }
+  if(showMsg&&errs.length)S.setStatus($("status"),"Process nahi hua — "+errs[0],true);
+  return{ok:errs.length===0,errors:errs,W:W,H:H,minKB:minKB,maxKB:maxKB};
+}
 function addFiles(list){
-  for(var i=0;i<list.length;i++){var f=list[i];if(/^image\//.test(f.type)||/\.(heic|heif)$/i.test(f.name))files.push(f)}
-  if(files.length>500){files=files.slice(0,500);$("status").textContent="500 files ki limit hai — pehli 500 le li gayi hain."}
+  var rejected=[],added=0;
+  for(var i=0;i<list.length;i++){var f=list[i];
+    if(/^image\//.test(f.type)||/\.(heic|heif)$/i.test(f.name)){files.push(f);added++}
+    else rejected.push(f.name);
+  }
+  var capped=false;
+  if(files.length>500){files=files.slice(0,500);capped=true}
   renderList();
+  if(rejected.length){
+    S.setStatus($("status"),"Ye file(s) photo nahi hain, nahi li gayi: "+rejected.slice(0,4).join(", ")+(rejected.length>4?" (aur "+(rejected.length-4)+")":"")+" — sirf JPG, PNG, WebP ya HEIC photos dein."+(added?" "+S.plural(added,"photo","photos")+" add ho gayi.":""),true);
+  }else if(capped){
+    S.setStatus($("status"),"500 files ki limit hai — pehli 500 le li gayi hain.",true);
+  }else if(added){
+    S.setStatus($("status"),S.plural(files.length,"photo","photos")+" selected. Preset check karke Process karein.",false);
+  }
 }
 var thumbURLs=[];
 function renderList(){
-  $("count").textContent=files.length+" photos selected";
+  $("count").textContent=S.plural(files.length,"photo","photos")+" selected";
   $("runBtn").disabled=!files.length||running;
   var box=$("thumbs");if(!box)return;
   thumbURLs.forEach(function(u){URL.revokeObjectURL(u)});thumbURLs=[];
@@ -103,10 +140,11 @@ function outName(idx,file){
 }
 async function run(){
   if(running||!files.length)return;
+  var cv=validateCustom(true);
+  if(!cv.ok)return;
   running=true;cancelled=false;renderList();
-  $("cancelBtn").disabled=false;$("dlBtn").disabled=true;
-  var W=parseInt($("cw").value,10)||1200,H=parseInt($("ch").value,10)||1200;
-  var minKB=parseInt($("minKB").value,10)||0,maxKB=parseInt($("maxKB").value,10)||0;
+  $("cancelBtn").disabled=false;$("dlBtn").disabled=true;window._sbsZip=null;
+  var W=cv.W,H=cv.H,minKB=cv.minKB,maxKB=cv.maxKB;
   var wm=$("wmOn").checked?($("wmText").value.trim()||S.loadProfile().shopName||""):"";
   var zip=new JSZip(),report=[],done=0;
   var bar=$("bar");bar.max=files.length;bar.value=0;
@@ -131,17 +169,17 @@ async function run(){
       report.push({file:f.name,out:"—",old:f.size,nw:0,dim:"—",status:"Fail: "+(e&&e.message?e.message:e),cls:"fail"});
     }
     done++;bar.value=done;
-    $("status").textContent=done+" / "+files.length+" ho gayi"+(cancelled?" (cancel ho raha hai…)":"");
+    S.setStatus($("status"),done+" / "+files.length+" ho gayi"+(cancelled?" (cancel ho raha hai…)":""),false);
     if(i%4===3)await new Promise(function(r){setTimeout(r,0)}); /* yield: tab freeze nahi hoga */
   }
-  running=false;$("cancelBtn").disabled=true;renderList();
+  running=false;$("cancelBtn").disabled=true;$("runBtn").disabled=!files.length;
   renderReport(report);
-  if(cancelled){$("status").textContent="Cancel ho gaya — "+done+" photos process hui theen. ZIP nahi banaya.";return}
-  $("status").textContent="ZIP ban raha hai…";
+  if(cancelled){S.setStatus($("status"),"Cancel ho gaya — "+S.plural(done,"photo","photos")+" process hui theen. ZIP nahi banaya.",true);return}
+  S.setStatus($("status"),"ZIP ban raha hai…",false);
   var zipBlob=await zip.generateAsync({type:"blob"});
   window._sbsZip=zipBlob;
   $("dlBtn").disabled=false;
-  $("status").textContent="Tayyar! "+report.filter(function(r){return r.cls!=="fail"}).length+" photos ZIP mein hain ("+S.fmtKB(zipBlob.size)+"). Download dabayein.";
+  S.setStatus($("status"),"Tayyar! "+S.plural(report.filter(function(r){return r.cls!=="fail"}).length,"photo","photos")+" ZIP mein hain ("+S.fmtKB(zipBlob.size)+"). Download dabayein.",false);
 }
 function renderReport(report){
   var html="<table><tr><th>Photo</th><th>Naya naam</th><th>Pehle</th><th>Ab</th><th>Size</th><th>Status</th></tr>";
@@ -156,21 +194,50 @@ function init(){
   ["dragover","dragenter"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("drag")})});
   ["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("drag")})});
   drop.addEventListener("drop",function(e){addFiles(e.dataTransfer.files)});
-  $("preset").addEventListener("change",syncPresetUI);syncPresetUI();
+  $("preset").addEventListener("change",syncPresetUI);syncPresetUI();syncPresetNote();
   var pre=new URLSearchParams(location.search).get("preset");
   if(pre&&PRESETS[pre]){$("preset").value=pre;syncPresetUI()}
   $("skuFile").addEventListener("change",function(){
     var f=$("skuFile").files[0];if(!f)return;
     S.readSheetFile(f,function(items,headers,err){
-      if(err||!items){$("skuStatus").textContent="SKU file parhi nahi gayi.";return}
-      skuList=items.map(function(o){return S.pick(o,["sku","code","item code","product code","name"])||Object.values(o)[0]||""}).filter(Boolean);
-      $("skuStatus").textContent=skuList.length+" SKU milay — photos isi order mein rename hongi.";
+      $("skuFile").value="";
+      if(err||!items){$("skuStatus").textContent=(err?err.message:"SKU file parhi nahi gayi.")+" Purani SKU list waisi hi hai.";return}
+      var list=items.map(function(o){return S.pick(o,["sku","code","item code","product code","name"])||Object.values(o)[0]||""}).filter(Boolean);
+      if(!list.length){$("skuStatus").textContent="“"+f.name+"” mein koi SKU nahi mila — pehle column mein SKU likhein (header: sku). Purani SKU list waisi hi hai.";return}
+      skuList=list;
+      $("skuStatus").textContent=S.plural(skuList.length,"SKU","SKU")+" milay — photos isi order mein rename hongi.";
     });
   });
   $("runBtn").addEventListener("click",run);
   $("cancelBtn").addEventListener("click",function(){cancelled=true});
   $("dlBtn").addEventListener("click",function(){if(window._sbsZip)S.downloadBlob(window._sbsZip,"seller-photos.zip")});
-  $("clearBtn").addEventListener("click",function(){files=[];renderList();$("report").innerHTML="";$("status").textContent=""});
+  $("clearBtn").addEventListener("click",function(){
+    files=[];skuList=[];window._sbsZip=null;
+    $("dlBtn").disabled=true;$("cancelBtn").disabled=true;
+    $("skuFile").value="";$("skuStatus").textContent="";
+    var fp=$("skuFile").closest(".filepick");if(fp){var nm=fp.querySelector(".fpname");if(nm)nm.textContent="Koi file nahi chuni"}
+    $("report").innerHTML="";var bar=$("bar");bar.max=1;bar.value=0;
+    syncPresetUI();renderList();
+    S.setStatus($("status"),"Sab clear ho gaya — photos, SKU list aur purani ZIP hata di gayi.",false);
+  });
+  ["cw","ch","minKB","maxKB"].forEach(function(id){$(id).addEventListener("input",function(){validateCustom(false)})});
+  var tpl=$("templateBtn");
+  if(tpl)tpl.addEventListener("click",function(){
+    S.downloadBlob(new Blob(["sku\nSHOE-001\nWATCH-002\n"],{type:"text/csv"}),"sku-list-template.csv");
+    $("skuStatus").textContent="SKU template download ho gaya — Excel mein SKU bhar kar wohi file yahan dein.";
+  });
+  var demo=$("demoBtn");
+  if(demo)demo.addEventListener("click",function(){
+    var names=["demo-kurta.jpg","demo-shoes.jpg","demo-watch.jpg"],cols=[["#0a9d6e","Cotton Kurta"],["#f59e0b","Running Shoes"],["#2563eb","Wrist Watch"]],made=[];
+    names.forEach(function(nm,i){
+      var c=document.createElement("canvas");c.width=900;c.height=700;
+      var x=c.getContext("2d");x.fillStyle="#f4f6fa";x.fillRect(0,0,900,700);
+      x.fillStyle=cols[i][0];x.fillRect(220,120,460,380);
+      x.fillStyle="#14233b";x.font="bold 44px Arial";x.textAlign="center";x.fillText(cols[i][1],450,590);
+      made.push(new Promise(function(res){c.toBlob(function(b){res(new File([b],nm,{type:"image/jpeg"}))},"image/jpeg",0.92)}));
+    });
+    Promise.all(made).then(function(fs){addFiles(fs)});
+  });
   renderList();
 }
 document.addEventListener("DOMContentLoaded",init);
