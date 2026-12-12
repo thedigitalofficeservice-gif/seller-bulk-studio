@@ -76,7 +76,7 @@ async function buildPDF(mode){
     var v=V.validateLabelOrders(orders);
     if(!v.ok){
       renderOrders();
-      S.setStatus($("status"),"PDF nahi bana — pehle ye ghaltiyan theek karein: "+v.errors[0]+(v.errors.length>1?" (aur "+(v.errors.length-1)+" ghaltiyan neeche laal rows mein hain)":""),true);
+      S.setStatus($("status"),"PDF nahi bana — pehle ye ghaltiyan theek karein: "+v.errors[0]+(v.errors.length>1?" (aur "+S.plural(v.errors.length-1,"ghalti","ghaltiyan")+" neeche laal rows mein "+(v.errors.length-1===1?"hai":"hain")+")":""),true);
       return;
     }
   }
@@ -117,15 +117,15 @@ function renderOrders(){
     function td(field,val){return '<td'+(bad[field]?' class="badcell"':"")+">"+S.esc(val)+"</td>"}
     html+='<tr'+(v.rowErrors[i]?' class="badrow"':"")+">"+td("name",o.name)+td("phone",o.phone)+td("address",o.address)+td("city",o.city)+td("cod",o.cod)+td("awb",o.awb)+"</tr>";
   });
-  if(orders.length>30)html+="<tr><td colspan='6'>… aur "+(orders.length-30)+" orders (sab PDF mein jayenge)</td></tr>";
+  if(orders.length>30)html+="<tr><td colspan='6'>… aur "+S.plural(orders.length-30,"order","orders")+" (sab PDF mein jayenge)</td></tr>";
   $("preview").innerHTML=html+"</table>";
   return v;
 }
 function reportLoaded(source){
   var v=renderOrders();
   if(!orders.length){S.setStatus($("status"),source+" se koi order nahi mila — format check karein (Name, Phone, Address, City, COD).",true);return}
-  if(v&&!v.ok)S.setStatus($("status"),S.plural(orders.length,"order","orders")+" "+source+" se milay, lekin "+S.plural(v.errors.length,"ghalti hai","ghaltiyan hain")+" — neeche laal rows theek karein, PDF tab banega.",true);
-  else S.setStatus($("status"),S.plural(orders.length,"order","orders")+" "+source+" se milay. Preview check karke PDF banayein.",false);
+  if(v&&!v.ok)S.setStatus($("status"),S.plural(orders.length,"order","orders")+" "+source+" se "+(orders.length===1?"mila":"milay")+", lekin "+S.plural(v.errors.length,"ghalti hai","ghaltiyan hain")+" — neeche laal rows theek karein, PDF tab banega.",true);
+  else S.setStatus($("status"),S.plural(orders.length,"order","orders")+" "+source+" se "+(orders.length===1?"mila":"milay")+". Preview check karke PDF banayein.",false);
 }
 function init(){
   if(!$("pasteBtn"))return;

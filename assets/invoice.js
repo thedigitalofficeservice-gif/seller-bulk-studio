@@ -29,7 +29,7 @@ function build(){
   var d=currentData(),v=V.validateInvoiceData(d);
   if(!v.ok){
     renderPreview();
-    S.setStatus($("status"),"Invoice nahi bana — pehle ye ghaltiyan theek karein: "+v.errors[0]+(v.errors.length>1?" (aur "+(v.errors.length-1)+" ghaltiyan neeche preview mein hain)":""),true);
+    S.setStatus($("status"),"Invoice nahi bana — pehle ye ghaltiyan theek karein: "+v.errors[0]+(v.errors.length>1?" (aur "+S.plural(v.errors.length-1,"ghalti","ghaltiyan")+" neeche preview mein "+(v.errors.length-1===1?"hai":"hain")+")":""),true);
     return;
   }
   var p=S.loadProfile(),rows=d.rows,delivery=v.delivery;

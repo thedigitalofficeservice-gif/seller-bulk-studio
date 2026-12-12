@@ -12,7 +12,7 @@ async function build(){
   var v=V.validateProducts(products);
   if(!v.ok){
     render();
-    S.setStatus($("status"),"PDF nahi bana — pehle ye ghaltiyan theek karein: "+v.errors[0]+(v.errors.length>1?" (aur "+(v.errors.length-1)+" ghaltiyan neeche laal rows mein hain)":""),true);
+    S.setStatus($("status"),"PDF nahi bana — pehle ye ghaltiyan theek karein: "+v.errors[0]+(v.errors.length>1?" (aur "+S.plural(v.errors.length-1,"ghalti","ghaltiyan")+" neeche laal rows mein "+(v.errors.length-1===1?"hai":"hain")+")":""),true);
     return;
   }
   var p=S.loadProfile(),useQR=$("qrToggle").checked;
@@ -47,15 +47,15 @@ function render(){$("count").textContent=S.plural(products.length,"product","pro
     var bad=v.badCells[i]||{};
     function td(field,val){return '<td'+(bad[field]?' class="badcell"':"")+">"+S.esc(val)+"</td>"}
     h+='<tr'+(v.rowErrors[i]?' class="badrow"':"")+">"+td("name",p.name)+td("price",p.price)+td("old",p.old)+td("sku",p.sku)+"</tr>"});
-  if(products.length>30)h+="<tr><td colspan='4'>… aur "+(products.length-30)+" products (sab PDF mein jayenge)</td></tr>";
+  if(products.length>30)h+="<tr><td colspan='4'>… aur "+S.plural(products.length-30,"product","products")+" (sab PDF mein jayenge)</td></tr>";
   $("preview").innerHTML=h+"</table>";
   return v;
 }
 function reportLoaded(source){
   var v=render();
   if(!products.length){S.setStatus($("status"),source+" se koi product nahi mila — format check karein (Naam, Price, Old Price, SKU).",true);return}
-  if(v&&!v.ok)S.setStatus($("status"),S.plural(products.length,"product","products")+" "+source+" se milay, lekin "+S.plural(v.errors.length,"ghalti hai","ghaltiyan hain")+" — neeche laal rows theek karein, PDF tab banega.",true);
-  else S.setStatus($("status"),S.plural(products.length,"product","products")+" "+source+" se milay. Preview check karke PDF banayein.",false);
+  if(v&&!v.ok)S.setStatus($("status"),S.plural(products.length,"product","products")+" "+source+" se "+(products.length===1?"mila":"milay")+", lekin "+S.plural(v.errors.length,"ghalti hai","ghaltiyan hain")+" — neeche laal rows theek karein, PDF tab banega.",true);
+  else S.setStatus($("status"),S.plural(products.length,"product","products")+" "+source+" se "+(products.length===1?"mila":"milay")+". Preview check karke PDF banayein.",false);
 }
 function init(){if(!$("pasteBtn"))return;$("profileBox").innerHTML=S.profileSummaryHTML();
   $("pasteBtn").addEventListener("click",function(){

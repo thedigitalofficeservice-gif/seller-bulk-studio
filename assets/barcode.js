@@ -32,7 +32,7 @@ async function build(){
   doc.save(mode==="qr"?"qr-codes.pdf":"barcodes.pdf");
   S.setStatus($("status"),
     S.plural(imgs.length,"code","codes")+" ki sheet tayyar hai."+
-    (failed.length?" "+S.plural(failed.length,"code","codes")+" nahi banay: "+failed.slice(0,3).join(", ")+(failed.length>3?"…":""):""),
+    (failed.length?" "+S.plural(failed.length,"code","codes")+" nahi "+(failed.length===1?"bana":"banay")+": "+failed.slice(0,3).join(", ")+(failed.length>3?"…":""):""),
     failed.length>0);
 }
 async function previewAll(){
@@ -46,11 +46,11 @@ async function previewAll(){
     html+='<figure class="codecard'+(u?"":" badcode")+'">'+(u?'<img alt="'+S.esc(lines[i])+'" src="'+u+'">':'<span class="mut">nahi bana</span>')+'<figcaption>'+S.esc(lines[i])+'</figcaption></figure>';
   }
   html+="</div>";
-  if(lines.length>show)html+='<div class="empty">+ '+(lines.length-show)+' aur codes (preview pehle '+show+' ka, PDF mein sab jayenge)</div>';
+  if(lines.length>show)html+='<div class="empty">+ '+S.plural(lines.length-show,"aur code","aur codes")+' (preview pehle '+show+' ka, PDF mein sab jayenge)</div>';
   box.innerHTML=html;
   S.setStatus($("status"),
-    S.plural(okCount,"code","codes")+" preview mein hain."+
-    (failed.length?" "+S.plural(failed.length,"code","codes")+" nahi banay: "+failed.slice(0,3).join(", ")+(failed.length>3?"…":""):""),
+    S.plural(okCount,"code","codes")+" preview mein "+(okCount===1?"hai":"hain")+"."+
+    (failed.length?" "+S.plural(failed.length,"code","codes")+" nahi "+(failed.length===1?"bana":"banay")+": "+failed.slice(0,3).join(", ")+(failed.length>3?"…":""):""),
     failed.length>0);
 }
 function init(){if(!$("buildBtn"))return;

@@ -65,7 +65,7 @@ function renderList(){
     html+='<figure class="thumb" id="thumb-'+i+'">'+(url?'<img alt="" src="'+url+'" onerror="this.style.display=\'none\'">':"")+
       '<figcaption>'+S.esc(files[i].name)+'</figcaption><span class="tstat">waiting</span></figure>';
   }
-  if(files.length>show)html+='<div class="empty">+ '+(files.length-show)+' aur photos (preview sirf pehli '+show+' ka hai, process sab hongi)</div>';
+  if(files.length>show)html+='<div class="empty">+ '+S.plural(files.length-show,"aur photo","aur photos")+' (preview sirf pehli '+show+' ka hai, process sab hongi)</div>';
   box.innerHTML=html;
 }
 function setThumb(i,text,cls){var t=$("thumb-"+i);if(!t)return;var b=t.querySelector(".tstat");if(b){b.textContent=text;b.className="tstat "+(cls||"")}}
@@ -174,12 +174,12 @@ async function run(){
   }
   running=false;$("cancelBtn").disabled=true;$("runBtn").disabled=!files.length;
   renderReport(report);
-  if(cancelled){S.setStatus($("status"),"Cancel ho gaya — "+S.plural(done,"photo","photos")+" process hui theen. ZIP nahi banaya.",true);return}
+  if(cancelled){S.setStatus($("status"),"Cancel ho gaya — "+S.plural(done,"photo","photos")+" process "+(done===1?"hui thi":"hui theen")+". ZIP nahi banaya.",true);return}
   S.setStatus($("status"),"ZIP ban raha hai…",false);
   var zipBlob=await zip.generateAsync({type:"blob"});
   window._sbsZip=zipBlob;
   $("dlBtn").disabled=false;
-  S.setStatus($("status"),"Tayyar! "+S.plural(report.filter(function(r){return r.cls!=="fail"}).length,"photo","photos")+" ZIP mein hain ("+S.fmtKB(zipBlob.size)+"). Download dabayein.",false);
+  S.setStatus($("status"),"Tayyar! "+S.plural(report.filter(function(r){return r.cls!=="fail"}).length,"photo","photos")+" ZIP mein "+(report.filter(function(r){return r.cls!=="fail"}).length===1?"hai":"hain")+" ("+S.fmtKB(zipBlob.size)+"). Download dabayein.",false);
 }
 function renderReport(report){
   var html="<table><tr><th>Photo</th><th>Naya naam</th><th>Pehle</th><th>Ab</th><th>Size</th><th>Status</th></tr>";
@@ -205,7 +205,7 @@ function init(){
       var list=items.map(function(o){return S.pick(o,["sku","code","item code","product code","name"])||Object.values(o)[0]||""}).filter(Boolean);
       if(!list.length){$("skuStatus").textContent="“"+f.name+"” mein koi SKU nahi mila — pehle column mein SKU likhein (header: sku). Purani SKU list waisi hi hai.";return}
       skuList=list;
-      $("skuStatus").textContent=S.plural(skuList.length,"SKU","SKU")+" milay — photos isi order mein rename hongi.";
+      $("skuStatus").textContent=S.plural(skuList.length,"SKU","SKU")+" "+(skuList.length===1?"mila":"milay")+" — photos isi order mein rename hongi.";
     });
   });
   $("runBtn").addEventListener("click",run);

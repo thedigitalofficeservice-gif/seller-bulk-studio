@@ -355,7 +355,7 @@ function doParse(){
   orders=parseOrders($("pasteText").value);current=0;
   orders.forEach(function(o){if(!o.awb)o.awb=nextOrderId()});
   if(!orders.length){S.setStatus($("status"),"Order samajh nahi aaya — chat wala message paste karke dobara try karein, ya neeche fields khud bhar lein.",true);orders=[{name:"",phone:"",address:"",city:"",items:[],delivery:0,total:0,cod:0,awb:"",notes:""}]}
-  else S.setStatus($("status"),S.plural(orders.length,"order","orders")+" mil gaya. Neeche details check karke theek kar lein.",false);
+  else S.setStatus($("status"),S.plural(orders.length,"order","orders")+" "+(orders.length===1?"mil gaya":"mil gaye")+". Neeche details check karke theek kar lein.",false);
   renderTabs();fillForm(orders[0]);
   var card=$("checkCard");if(card&&card.scrollIntoView)card.scrollIntoView({behavior:"smooth",block:"start"});
 }

@@ -346,3 +346,9 @@ a.btn:not([href]){opacity:.45;pointer-events:none;cursor:not-allowed}
   .codegrid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
   .invtot{gap:10px;justify-content:flex-start}
 }
+
+/* Error/status banner text must wrap fully (invoice banner cut at right edge) */
+.errbox,.statusline,.countbar{max-width:100%;overflow-wrap:anywhere;word-break:break-word}
+.errbox b,.errbox li{overflow-wrap:anywhere;word-break:break-word}
+.card,.invprev{min-width:0}
+.invprev{overflow-x:auto}

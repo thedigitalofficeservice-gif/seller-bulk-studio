@@ -250,9 +250,10 @@ function setStatus(el,msg,isErr){
 function errBoxHTML(errors,title){
   if(!errors||!errors.length)return"";
   var show=errors.slice(0,12);
-  var h='<div class="errbox" role="alert"><b>'+esc(title||"Ye ghaltiyan theek karein, phir PDF banega:")+'</b><ul>';
+  var ttl=title||"Ye ghaltiyan theek karein, phir PDF banega:";if(errors.length===1)ttl=ttl.replace("ghaltiyan","ghalti");
+  var h='<div class="errbox" role="alert"><b>'+esc(ttl)+'</b><ul>';
   show.forEach(function(e){h+="<li>"+esc(e)+"</li>"});
-  if(errors.length>show.length)h+="<li>… aur "+(errors.length-show.length)+" ghaltiyan</li>";
+  if(errors.length>show.length)h+="<li>… aur "+plural(errors.length-show.length,"ghalti","ghaltiyan")+"</li>";
   return h+"</ul></div>";
 }
 var validate={parseMoney:parseMoney,parseQty:parseQty,parsePhone:parsePhone,checkName:checkName,
