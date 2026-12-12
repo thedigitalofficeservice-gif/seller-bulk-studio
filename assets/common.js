@@ -24,7 +24,7 @@ function parseCSV(text){
 }
 function rowsToObjects(rows){
   if(!rows.length)return{headers:[],items:[]};
-  var headers=rows[0].map(function(h){return String(h||"").trim().toLowerCase()});
+  var headers=rows[0].map(function(h){return String(h||"").trim().toLowerCase().replace(/[_-]+/g," ").replace(/\s+/g," ")});
   var items=rows.slice(1).map(function(r){var o={};headers.forEach(function(h,idx){o[h]=String(r[idx]==null?"":r[idx]).trim()});return o});
   return{headers:headers,items:items};
 }
@@ -63,7 +63,7 @@ function profileSummaryHTML(){
 function hasUrdu(s){return /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/.test(String(s||""))}
 function textImage(text,wMM,pt,bold,maxLines){
   try{
-    var pxPerMM=8,fontPx=Math.max(10,pt*0.3528*pxPerMM),W=Math.round(wMM*pxPerMM);
+    var pxPerMM=5,fontPx=Math.max(10,pt*0.3528*pxPerMM),W=Math.round(wMM*pxPerMM);
     var c=document.createElement("canvas");c.width=W;c.height=10;
     var ctx=c.getContext("2d");
     var font=(bold?"700 ":"400 ")+fontPx+'px "Noto Nastaliq Urdu","Noto Naskh Arabic","Geeza Pro","Traditional Arabic",serif';
@@ -96,5 +96,14 @@ function pdfText(doc,text,x,y,wMM,pt,bold,maxLines){
   doc.text(lines,x,y);
   return lines.length*pt*0.45;
 }
+/* Styled file pickers: show chosen file name next to the button. */
+document.addEventListener("DOMContentLoaded",function(){
+  document.querySelectorAll(".filepick input[type=file]").forEach(function(inp){
+    inp.addEventListener("change",function(){
+      var lab=inp.closest(".filepick"),nm=lab?lab.querySelector(".fpname"):null;
+      if(nm)nm.textContent=inp.files&&inp.files.length?inp.files[0].name:"Koi file nahi chuni";
+    });
+  });
+});
 window.SBS={loadProfile:loadProfile,saveProfile:saveProfile,$:$,esc:esc,fmtKB:fmtKB,downloadBlob:downloadBlob,parseCSV:parseCSV,rowsToObjects:rowsToObjects,readSheetFile:readSheetFile,pick:pick,safeName:safeName,fillProfileForm:fillProfileForm,readProfileForm:readProfileForm,profileSummaryHTML:profileSummaryHTML,hasUrdu:hasUrdu,pdfText:pdfText};
 })();

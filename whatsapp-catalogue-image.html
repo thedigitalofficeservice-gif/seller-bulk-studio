@@ -28,6 +28,7 @@
 <div class="drop" id="drop"><div class="dic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.8"/><path d="M3 17l5-4 4 3 3-2 6 4"/></svg></div><strong>Photos yahan drop karein ya click karke select karein</strong><br><span class="mut">JPG, PNG, WebP, HEIC — 500 tak ek saath</span>
 <input type="file" id="fileInput" accept="image/*,.heic,.heif" multiple hidden></div>
 <p id="count" class="countbar">0 photos selected</p>
+<div class="thumbs" id="thumbs"></div>
 
 <label>Preset chunein</label>
 <div class="presets" id="presetCards">
@@ -39,7 +40,7 @@
 <option value="daraz">Daraz 1:1 — 1200×1200 JPEG (~100KB–1MB)</option>
 <option value="whatsapp">WhatsApp catalogue — 1080×1080 JPEG</option>
 <option value="custom">Custom size / KB</option></select></div>
-<div><label>SKU list (Excel/CSV, optional) — photos isi order mein rename hongi</label><input type="file" id="skuFile" accept=".csv,.xlsx,.xls"><small class="src" id="skuStatus"></small></div></div>
+<div><label>SKU list (Excel/CSV, optional) — photos isi order mein rename hongi</label><label class="filepick"><span class="fpbtn">SKU file chunein</span><span class="fpname">Koi file nahi chuni</span><input type="file" id="skuFile" accept=".csv,.xlsx,.xls"></label><small class="src" id="skuStatus"></small></div></div>
 <div class="row"><div><label>Width (px)</label><input id="cw" type="number" value="1200"></div>
 <div><label>Height (px)</label><input id="ch" type="number" value="1200"></div></div>
 <div class="row"><div><label>Min KB (0 = koi min nahi)</label><input id="minKB" type="number" value="100"></div>

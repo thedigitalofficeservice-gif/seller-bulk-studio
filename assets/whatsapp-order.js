@@ -222,7 +222,7 @@ var SAMPLE="Assalam-o-Alaikum bhai, mujhe order karna hai\nMera naam Ali Raza ha
 
 function barcodeDataURL(value){
   var c=document.createElement("canvas");
-  try{JsBarcode(c,String(value||"000000"),{format:"CODE128",displayValue:true,fontSize:22,height:70,margin:6});return c.toDataURL("image/png")}catch(e){return null}
+  try{JsBarcode(c,String(value||"000000"),{format:"CODE128",displayValue:true,fontSize:18,height:56,margin:5});return c.toDataURL("image/png")}catch(e){return null}
 }
 function drawLabel(doc,x,y,w,h,o,p,bc){
   doc.setDrawColor(0);doc.setLineWidth(0.4);doc.rect(x,y,w,h);
@@ -288,8 +288,16 @@ function renderTabs(){
     box.appendChild(b);
   });
 }
+function nextOrderId(){
+  var today=new Date(),ds=today.getFullYear()+String(today.getMonth()+1).padStart(2,"0")+String(today.getDate()).padStart(2,"0");
+  var rec={};try{rec=JSON.parse(localStorage.getItem("sbs_order_seq_v1"))||{}}catch(e){}
+  var seq=(rec.date===ds?(rec.seq||0):0)+1;
+  try{localStorage.setItem("sbs_order_seq_v1",JSON.stringify({date:ds,seq:seq}))}catch(e){}
+  return "ORD-"+ds+"-"+String(seq).padStart(3,"0");
+}
 function doParse(){
   orders=parseOrders($("pasteText").value);current=0;
+  orders.forEach(function(o){if(!o.awb)o.awb=nextOrderId()});
   if(!orders.length){$("status").textContent="Order samajh nahi aaya — chat wala message paste karke dobara try karein, ya neeche fields khud bhar lein.";orders=[{name:"",phone:"",address:"",city:"",items:[],delivery:0,total:0,cod:0,awb:"",notes:""}]}
   else $("status").textContent=orders.length+" order mil gaya. Neeche details check karke theek kar lein — peelay (yellow) khaanay khaali hain.";
   renderTabs();fillForm(orders[0]);
@@ -301,11 +309,11 @@ function buildLabelPDF(mode){
   var p=S.loadProfile(),jsPDF=window.jspdf.jsPDF,doc;
   var bcs=orders.map(function(o,i){return barcodeDataURL(o.awb||o.phone||("ORD-"+(i+1)))});
   if(mode==="4x6"){
-    doc=new jsPDF({unit:"mm",format:[101.6,152.4]});
+    doc=new jsPDF({unit:"mm",format:[101.6,152.4],compress:true});
     orders.forEach(function(o,i){if(i>0)doc.addPage([101.6,152.4]);drawLabel(doc,3,3,95.6,146.4,o,p,bcs[i])});
     doc.save("whatsapp-order-label-4x6.pdf");
   }else{
-    doc=new jsPDF({unit:"mm",format:"a4"});
+    doc=new jsPDF({unit:"mm",format:"a4",compress:true});
     var pos=[[5,5],[107.5,5],[5,148.5],[107.5,148.5]];
     orders.forEach(function(o,i){var k=i%4;if(i>0&&k===0)doc.addPage();drawLabel(doc,pos[k][0],pos[k][1],97.5,140,o,p,bcs[i])});
     doc.save("whatsapp-order-label-a4.pdf");
@@ -316,7 +324,7 @@ function buildInvoicePDF(){
   if(!orders.length){$("status").textContent="Pehle order paste karein.";return}
   var o=readForm(),p=S.loadProfile();
   if(!o.items.length){$("status").textContent="Items khaali hain — pehle item likhein (Naam, Quantity, Price).";return}
-  var jsPDF=window.jspdf.jsPDF,doc=new jsPDF({unit:"mm",format:"a4"});
+  var jsPDF=window.jspdf.jsPDF,doc=new jsPDF({unit:"mm",format:"a4",compress:true});
   var invNo=o.awb||("INV-"+new Date().toISOString().slice(0,10));
   S.pdfText(doc,p.shopName||"Shop",15,20,120,20,true,1);
   doc.setFont("helvetica","normal");doc.setFontSize(10);

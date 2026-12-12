@@ -15,10 +15,23 @@ function addFiles(list){
   if(files.length>500){files=files.slice(0,500);$("status").textContent="500 files ki limit hai — pehli 500 le li gayi hain."}
   renderList();
 }
+var thumbURLs=[];
 function renderList(){
   $("count").textContent=files.length+" photos selected";
   $("runBtn").disabled=!files.length||running;
+  var box=$("thumbs");if(!box)return;
+  thumbURLs.forEach(function(u){URL.revokeObjectURL(u)});thumbURLs=[];
+  if(!files.length){box.innerHTML='<div class="empty">Abhi koi photo nahi — upar drop karein, yahan preview dikhega.</div>';return}
+  var show=Math.min(files.length,60),html="";
+  for(var i=0;i<show;i++){
+    var url="";try{url=URL.createObjectURL(files[i]);thumbURLs.push(url)}catch(e){}
+    html+='<figure class="thumb" id="thumb-'+i+'">'+(url?'<img alt="" src="'+url+'" onerror="this.style.display=\'none\'">':"")+
+      '<figcaption>'+S.esc(files[i].name)+'</figcaption><span class="tstat">waiting</span></figure>';
+  }
+  if(files.length>show)html+='<div class="empty">+ '+(files.length-show)+' aur photos (preview sirf pehli '+show+' ka hai, process sab hongi)</div>';
+  box.innerHTML=html;
 }
+function setThumb(i,text,cls){var t=$("thumb-"+i);if(!t)return;var b=t.querySelector(".tstat");if(b){b.textContent=text;b.className="tstat "+(cls||"")}}
 function loadImage(file){
   return new Promise(function(resolve,reject){
     var finish=function(blob){
@@ -45,24 +58,41 @@ function drawPadded(img,W,H,pad,watermark){
   return c;
 }
 function canvasToBlob(c,q){return new Promise(function(res){c.toBlob(function(b){res(b)},"image/jpeg",q)})}
-/* Binary-search JPEG quality to land within [minKB,maxKB] when possible. */
+/* Encode JPEG into [minKB,maxKB] band when possible. Quality goes up to 0.98;
+   a very flat/simple photo may still stay under minKB — that is reported
+   honestly (belowMin), never marked OK and never padded with fake bytes. */
 function encodeInBand(canvas,minKB,maxKB){
   return new Promise(function(resolve){
-    var lo=0.35,hi=0.95,best=null,steps=0;
-    function attempt(){
-      var q=(lo+hi)/2;
+    var tried=[];
+    function finish(){
+      var inBand=tried.filter(function(t){return (minKB<=0||t.kb>=minKB)&&(maxKB<=0||t.kb<=maxKB)});
+      var pick;
+      if(inBand.length){var target=minKB>0?minKB*1.25:(maxKB>0?maxKB*0.7:0);
+        pick=inBand.reduce(function(a,b){return Math.abs(b.kb-target)<Math.abs(a.kb-target)?b:a});}
+      else if(minKB>0&&tried.every(function(t){return t.kb<minKB})){
+        pick=tried.reduce(function(a,b){return b.kb>a.kb?b:a});}
+      else{pick=tried.reduce(function(a,b){return b.kb<a.kb?b:a});}
+      resolve({blob:pick.blob,kb:pick.kb,
+        belowMin:minKB>0&&pick.kb<minKB,
+        aboveMax:maxKB>0&&pick.kb>maxKB});
+    }
+    function attempt(q){
       canvasToBlob(canvas,q).then(function(b){
-        if(!b){resolve(null);return}
+        if(!b){if(tried.length)finish();else resolve(null);return}
+        tried.push({blob:b,kb:b.size/1024,q:q});
         var kb=b.size/1024;
-        if(!best||Math.abs(kb-(minKB+maxKB)/2)<Math.abs(best.size/1024-(minKB+maxKB)/2))best=b;
-        steps++;
-        if(steps>=8||(kb>=minKB&&kb<=maxKB)){resolve(best);return}
-        if(kb>maxKB)hi=q;else if(kb<minKB)lo=q;else{resolve(b);return}
-        attempt();
+        if(kb>=minKB&&(maxKB<=0||kb<=maxKB)&&kb<=Math.max(minKB*1.6,60)){finish();return}
+        if(tried.length>=9){finish();return}
+        var next;
+        if(maxKB>0&&kb>maxKB)next=q*0.82;
+        else if(kb<minKB)next=q+(0.98-q)*0.55;
+        else{finish();return}
+        if(Math.abs(next-q)<0.01){finish();return}
+        attempt(Math.min(0.98,Math.max(0.3,next)));
       });
     }
-    if(maxKB<=0){canvasToBlob(canvas,0.88).then(resolve);return}
-    attempt();
+    if(maxKB<=0&&minKB<=0){canvasToBlob(canvas,0.9).then(function(b){resolve(b?{blob:b,kb:b.size/1024,belowMin:false,aboveMax:false}:null)});return}
+    attempt(0.88);
   });
 }
 function outName(idx,file){
@@ -86,14 +116,19 @@ async function run(){
     try{
       var loaded=await loadImage(f);
       var canvas=drawPadded(loaded.img,W,H,"#ffffff",wm);
-      var blob=await encodeInBand(canvas,minKB,maxKB);
+      var enc=await encodeInBand(canvas,minKB,maxKB);
       URL.revokeObjectURL(loaded.url);
-      if(!blob)throw new Error("Encode fail");
+      if(!enc||!enc.blob)throw new Error("Encode fail");
       var name=outName(i,f);
-      zip.file(name,blob);
-      report.push({file:f.name,out:name,old:f.size,nw:blob.size,dim:W+"×"+H,status:"OK"});
+      zip.file(name,enc.blob);
+      var st="OK",cls="ok";
+      if(enc.belowMin){st="OK — min KB ("+minKB+") tak nahi gaya, photo bohat simple hai";cls="warn"}
+      else if(enc.aboveMax){st="OK — max KB ("+maxKB+") se zyada hai, photo bohat detailed hai";cls="warn"}
+      setThumb(i,cls==="ok"?"done ✓":"done — KB note",cls);
+      report.push({file:f.name,out:name,old:f.size,nw:enc.blob.size,dim:W+"×"+H,status:st,cls:cls});
     }catch(e){
-      report.push({file:f.name,out:"—",old:f.size,nw:0,dim:"—",status:"Fail: "+(e&&e.message?e.message:e)});
+      setThumb(i,"fail","fail");
+      report.push({file:f.name,out:"—",old:f.size,nw:0,dim:"—",status:"Fail: "+(e&&e.message?e.message:e),cls:"fail"});
     }
     done++;bar.value=done;
     $("status").textContent=done+" / "+files.length+" ho gayi"+(cancelled?" (cancel ho raha hai…)":"");
@@ -106,11 +141,11 @@ async function run(){
   var zipBlob=await zip.generateAsync({type:"blob"});
   window._sbsZip=zipBlob;
   $("dlBtn").disabled=false;
-  $("status").textContent="Tayyar! "+report.filter(function(r){return r.status==="OK"}).length+" photos ZIP mein hain ("+S.fmtKB(zipBlob.size)+"). Download dabayein.";
+  $("status").textContent="Tayyar! "+report.filter(function(r){return r.cls!=="fail"}).length+" photos ZIP mein hain ("+S.fmtKB(zipBlob.size)+"). Download dabayein.";
 }
 function renderReport(report){
   var html="<table><tr><th>Photo</th><th>Naya naam</th><th>Pehle</th><th>Ab</th><th>Size</th><th>Status</th></tr>";
-  report.forEach(function(r){html+="<tr><td>"+S.esc(r.file)+"</td><td>"+S.esc(r.out)+"</td><td>"+S.fmtKB(r.old)+"</td><td>"+(r.nw?S.fmtKB(r.nw):"—")+"</td><td>"+S.esc(r.dim)+"</td><td>"+S.esc(r.status)+"</td></tr>"});
+  report.forEach(function(r){html+="<tr><td>"+S.esc(r.file)+"</td><td>"+S.esc(r.out)+"</td><td>"+S.fmtKB(r.old)+"</td><td>"+(r.nw?S.fmtKB(r.nw):"—")+"</td><td>"+S.esc(r.dim)+"</td><td><span class=\"stpill "+(r.cls||"ok")+"\">"+S.esc(r.status)+"</span></td></tr>"});
   $("report").innerHTML=html+"</table>";
 }
 function init(){

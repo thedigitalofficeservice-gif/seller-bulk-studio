@@ -40,12 +40,12 @@ function parsePasted(text){
 }
 function barcodeDataURL(value){
   var c=document.createElement("canvas");
-  try{JsBarcode(c,String(value||"000000"),{format:"CODE128",displayValue:true,fontSize:22,height:70,margin:6});return c.toDataURL("image/png")}catch(e){return null}
+  try{JsBarcode(c,String(value||"000000"),{format:"CODE128",displayValue:true,fontSize:18,height:56,margin:5});return c.toDataURL("image/png")}catch(e){return null}
 }
 function qrDataURL(value){
   return new Promise(function(resolve){
     var d=document.createElement("div");
-    try{new QRCode(d,{text:String(value||""),width:180,height:180,correctLevel:QRCode.CorrectLevel.M});
+    try{new QRCode(d,{text:String(value||""),width:140,height:140,correctLevel:QRCode.CorrectLevel.M});
       setTimeout(function(){var img=d.querySelector("img"),cv=d.querySelector("canvas");
         if(cv)resolve(cv.toDataURL("image/png"));else if(img)resolve(img.src);else resolve(null)},60);
     }catch(e){resolve(null)}
@@ -74,16 +74,16 @@ async function buildPDF(mode){
   var bcs=[],qrs=[];
   for(var i=0;i<orders.length;i++){bcs.push(barcodeDataURL(orders[i].awb||orders[i].phone||("ORD-"+(i+1))));qrs.push(useQR?await qrDataURL(orders[i].awb||orders[i].phone||""):null)}
   if(mode==="4x6"){
-    doc=new jsPDF({unit:"mm",format:[101.6,152.4]});
+    doc=new jsPDF({unit:"mm",format:[101.6,152.4],compress:true});
     orders.forEach(function(o,i){if(i>0)doc.addPage([101.6,152.4]);drawLabel(doc,3,3,95.6,146.4,o,p,bcs[i],qrs[i])});
     doc.save("shipping-labels-4x6.pdf");
   }else if(mode==="a4"){
-    doc=new jsPDF({unit:"mm",format:"a4"});
+    doc=new jsPDF({unit:"mm",format:"a4",compress:true});
     var pos=[[5,5],[107.5,5],[5,148.5],[107.5,148.5]];
     orders.forEach(function(o,i){var k=i%4;if(i>0&&k===0)doc.addPage();drawLabel(doc,pos[k][0],pos[k][1],97.5,140,o,p,bcs[i],qrs[i])});
     doc.save("shipping-labels-a4.pdf");
   }else if(mode==="test"){
-    doc=new jsPDF({unit:"mm",format:"a4"});
+    doc=new jsPDF({unit:"mm",format:"a4",compress:true});
     doc.setFont("helvetica","bold");doc.setFontSize(14);doc.text("Alignment Test Page — Print at 100% (Actual Size)",15,18);
     doc.setFont("helvetica","normal");doc.setFontSize(10);
     doc.text(["1. Print dialog mein scale = 100% / Actual Size rakhein, 'Fit to page' OFF karein.",
@@ -97,6 +97,7 @@ async function buildPDF(mode){
 }
 function renderOrders(){
   $("count").textContent=orders.length+" orders";
+  if(!orders.length){$("preview").innerHTML='<div class="empty">Abhi koi order nahi — paste karein, sample bharein, ya Excel/CSV file dein. Yahan preview dikhega.</div>';return}
   var html="<table><tr><th>Name</th><th>Phone</th><th>Address</th><th>City</th><th>COD</th><th>AWB/Order</th></tr>";
   orders.slice(0,30).forEach(function(o){html+="<tr><td>"+S.esc(o.name)+"</td><td>"+S.esc(o.phone)+"</td><td>"+S.esc(o.address)+"</td><td>"+S.esc(o.city)+"</td><td>"+S.esc(o.cod)+"</td><td>"+S.esc(o.awb)+"</td></tr>"});
   if(orders.length>30)html+="<tr><td colspan='6'>… aur "+(orders.length-30)+" orders (sab PDF mein jayenge)</td></tr>";

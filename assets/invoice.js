@@ -10,7 +10,7 @@ function items(){
 function build(){
   var p=S.loadProfile(),rows=items();
   if(!rows.length){$("status").textContent="Pehle items likhein (ek line = ek item).";return}
-  var jsPDF=window.jspdf.jsPDF,doc=new jsPDF({unit:"mm",format:"a4"});
+  var jsPDF=window.jspdf.jsPDF,doc=new jsPDF({unit:"mm",format:"a4",compress:true});
   var invNo=$("invNo").value.trim()||("INV-"+new Date().toISOString().slice(0,10));
   var cust=$("custName").value.trim(),phone=$("custPhone").value.trim(),addr=$("custAddr").value.trim();
   var delivery=Number(String($("delivery").value||0).replace(/[^0-9.]/g,""))||0;
@@ -33,8 +33,25 @@ function build(){
   doc.save(invNo+".pdf");
   $("status").textContent="Invoice PDF tayyar hai.";
 }
+function renderPreview(){
+  var box=$("invPreview");if(!box)return;
+  var rows=items(),p=S.loadProfile();
+  var delivery=Number(String($("delivery").value||0).replace(/[^0-9.]/g,""))||0;
+  if(!rows.length){box.innerHTML='<div class="empty">Items likhein — invoice ka preview aur total yahan live dikhega.</div>';return}
+  var sub=0,h='<div class="invprev"><div class="invhead"><div><b>'+S.esc(p.shopName||"Shop")+'</b>'+(p.shopCity?'<br><span class="mut">'+S.esc(p.shopCity)+'</span>':"")+'</div><div class="invno">'+S.esc($("invNo").value.trim()||"INV-…")+'</div></div>';
+  var cust=$("custName").value.trim();
+  if(cust)h+='<p class="mut" style="margin:6px 0">Bill To: <b style="color:var(--ink)">'+S.esc(cust)+'</b>'+($("custPhone").value.trim()?" · "+S.esc($("custPhone").value.trim()):"")+'</p>';
+  h+="<table><tr><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr>";
+  rows.forEach(function(r){sub+=r.total;h+="<tr><td>"+S.esc(r.name)+"</td><td>"+r.qty+"</td><td>Rs "+r.price.toLocaleString("en-PK")+"</td><td>Rs "+r.total.toLocaleString("en-PK")+"</td></tr>"});
+  h+="</table><div class=\"invtot\"><span>Subtotal <b>Rs "+sub.toLocaleString("en-PK")+"</b></span>";
+  if(delivery)h+="<span>Delivery <b>Rs "+delivery.toLocaleString("en-PK")+"</b></span>";
+  h+="<span class=\"grand\">Grand Total <b>Rs "+(sub+delivery).toLocaleString("en-PK")+"</b></span></div></div>";
+  box.innerHTML=h;
+}
 function init(){if(!$("buildBtn"))return;$("profileBox").innerHTML=S.profileSummaryHTML();
-  $("sampleBtn").addEventListener("click",function(){$("pasteText").value="Cotton Kurta, 2, 1999\nRunning Shoes, 1, 3499";$("custName").value="Ali Raza";$("custPhone").value="03001234567";$("custAddr").value="House 12, Street 4, Gulberg, Lahore"});
+  ["pasteText","delivery","custName","custPhone","custAddr","invNo"].forEach(function(id){var el=$(id);if(el)el.addEventListener("input",renderPreview)});
+  renderPreview();
+  $("sampleBtn").addEventListener("click",function(){$("pasteText").value="Cotton Kurta, 2, 1999\nRunning Shoes, 1, 3499";$("custName").value="Ali Raza";$("custPhone").value="03001234567";$("custAddr").value="House 12, Street 4, Gulberg, Lahore";renderPreview()});
   $("buildBtn").addEventListener("click",build)}
 document.addEventListener("DOMContentLoaded",init);
 })();

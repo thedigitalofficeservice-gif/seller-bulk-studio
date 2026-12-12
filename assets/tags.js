@@ -2,13 +2,13 @@
 (function(){
 "use strict";
 var S=window.SBS,$=S.$;var products=[];
-function norm(o){return{name:S.pick(o,["name","product","product name","title"]),price:S.pick(o,["price","sale price","rs","amount"]),old:S.pick(o,["old price","old","mrp","was","regular price"]),sku:S.pick(o,["sku","code","barcode","item code"])}}
-function bcURL(v){var c=document.createElement("canvas");try{JsBarcode(c,String(v||"000000"),{format:"CODE128",displayValue:true,fontSize:18,height:50,margin:4});return c.toDataURL("image/png")}catch(e){return null}}
-function qrURL(v){return new Promise(function(res){var d=document.createElement("div");try{new QRCode(d,{text:String(v||""),width:150,height:150,correctLevel:QRCode.CorrectLevel.M});setTimeout(function(){var cv=d.querySelector("canvas"),im=d.querySelector("img");res(cv?cv.toDataURL("image/png"):(im?im.src:null))},60)}catch(e){res(null)}})}
+function norm(o){return{name:S.pick(o,["name","product","product name","title"]),price:S.pick(o,["price","sale price","rs","amount"]),old:S.pick(o,["old price","old","oldprice","mrp","was","regular price"]),sku:S.pick(o,["sku","code","barcode","item code"])}}
+function bcURL(v){var c=document.createElement("canvas");try{JsBarcode(c,String(v||"000000"),{format:"CODE128",displayValue:true,fontSize:15,height:42,margin:4});return c.toDataURL("image/png")}catch(e){return null}}
+function qrURL(v){return new Promise(function(res){var d=document.createElement("div");try{new QRCode(d,{text:String(v||""),width:120,height:120,correctLevel:QRCode.CorrectLevel.M});setTimeout(function(){var cv=d.querySelector("canvas"),im=d.querySelector("img");res(cv?cv.toDataURL("image/png"):(im?im.src:null))},60)}catch(e){res(null)}})}
 async function build(){
   if(!products.length){$("status").textContent="Pehle products add karein.";return}
   var p=S.loadProfile(),useQR=$("qrToggle").checked;
-  var jsPDF=window.jspdf.jsPDF,doc=new jsPDF({unit:"mm",format:"a4"});
+  var jsPDF=window.jspdf.jsPDF,doc=new jsPDF({unit:"mm",format:"a4",compress:true});
   var cols=3,rows=5,tw=64,th=52,mx=9,my=10,gx=4,gy=4;
   for(var i=0;i<products.length;i++){
     var pr=products[i],k=i%(cols*rows);
@@ -29,6 +29,7 @@ async function build(){
   $("status").textContent="Price tags PDF tayyar hai — print 100% par karein, dotted lines se kaatein.";
 }
 function render(){$("count").textContent=products.length+" products";
+  if(!products.length){$("preview").innerHTML='<div class="empty">Abhi koi product nahi — paste karein, sample bharein, ya Excel/CSV dein. Old price dene par SALE badge lagega.</div>';return}
   var h="<table><tr><th>Product</th><th>Price</th><th>Old</th><th>SKU</th></tr>";
   products.slice(0,30).forEach(function(p){h+="<tr><td>"+S.esc(p.name)+"</td><td>"+S.esc(p.price)+"</td><td>"+S.esc(p.old)+"</td><td>"+S.esc(p.sku)+"</td></tr>"});
   $("preview").innerHTML=h+"</table>"}
