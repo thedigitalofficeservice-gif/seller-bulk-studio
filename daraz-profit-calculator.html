@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daraz Profit Calculator — Commission ke Baad Kitna Bachega? (Free)</title>
+<meta name="description" content="Free Daraz profit calculator Pakistan: selling price aur cost likhein, Daraz commission, payment fee, handling aur tax kat kar asal munafa, payout aur break-even price dekhein. No sign-up.">
+
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon-180.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css"></head><body>
+<header class="top"><div class="wrap">
+<div class="brandrow">
+<div class="logo"><img src="assets/logo-512.png" alt="Seller Bulk Studio logo" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block"><svg style="display:none" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div>
+<div><div class="brand">Seller Bulk <span class="hl">Studio</span></div><div class="tagline">Daraz Profit Calculator — asal munafa pehle jaan lein</div></div>
+<div class="badges">
+<span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>100% Free</span>
+<span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg>No Sign-up</span>
+<span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9.5 12l2 2 3.5-4"/></svg>Private — on-device</span>
+</div></div>
+<nav class="tabs"><a href="index.html">Home</a><a href="bulk-photos.html">Bulk Photos</a><a href="shipping-labels.html">Shipping Labels</a><a href="whatsapp-order.html">WhatsApp Order</a><a href="price-tags.html">Price Tags</a><a href="invoice.html">Invoice</a><a href="barcode-qr.html">Barcode / QR</a><a class="on" href="daraz-profit-calculator.html">Profit Calculator</a></nav>
+</div></header>
+<main>
+<p class="privacy"><span><strong>Privacy:</strong> Numbers is device se bahar nahi jate.</span></p>
+<h1>Daraz Profit Calculator — commission ke baad kitna bachega?</h1>
+<div class="stepbar">
+<div class="sb"><span class="n">1</span>Price + cost likhein</div>
+<div class="sb"><span class="n">2</span>Category chunein</div>
+<div class="sb"><span class="n">3</span>Munafa dekhein</div>
+</div>
+<div class="card">
+<div class="row"><div><label for="price">Selling price (Rs)</label><input id="price" type="number" min="0" value="2000"></div>
+<div><label for="cost">Product cost (Rs)</label><input id="cost" type="number" min="0" value="1100"></div></div>
+<label for="category">Category (commission rate)</label>
+<select id="category">
+<option value="18.5" selected>Kapray / fashion — 18.5%</option>
+<option value="20">Jewellery / watches — 20%</option>
+<option value="17">Bags &amp; travel — 17%</option>
+<option value="16.65">Kitchen &amp; dining / bedding — 16.65%</option>
+<option value="16.04">Makeup / skin / hair care — 16.04%</option>
+<option value="13.5">Toys &amp; games — 13.5%</option>
+<option value="13">Phone cases / protectors — 13%</option>
+<option value="12.9">Mobile accessories — 12.9%</option>
+<option value="8.54">Groceries — 8.54%</option>
+<option value="6.7">Stationery &amp; craft — 6.7%</option>
+<option value="3">Mobile phones — 3%</option>
+<option value="2">Laptops — 2%</option>
+<option value="custom">Apna rate khud likhunga</option>
+</select>
+<div class="row3">
+<div><label for="commission">Commission %</label><input id="commission" type="number" min="0" step="0.01" value="18.5"></div>
+<div><label for="payfee">Payment fee %</label><input id="payfee" type="number" min="0" step="0.01" value="2.25"></div>
+<div><label for="handling">Handling fee (Rs)</label><input id="handling" type="number" min="0" value="50"></div>
+</div>
+<div class="row3">
+<div><label for="feetax">Fees par tax %</label><input id="feetax" type="number" min="0" step="0.01" value="16"></div>
+<div><label for="wht">Withholding % (agar kat-ta hai)</label><input id="wht" type="number" min="0" step="0.01" value="0"></div>
+<div><label for="other">Packing / ads kharcha (Rs)</label><input id="other" type="number" min="0" value="80"></div>
+</div>
+<p class="btnrow"><button class="btn ghost" id="sampleBtn" type="button">Sample bhar dein</button></p>
+<p id="status" class="statusline"></p>
+<div id="result"></div>
+<p class="mut">Rates Daraz University ke PK Commission Rates (1 June 2026 se) par mabni hain — payment fee 2.25%, handling fee item price ke hisaab se Rs 10–60, fees par tax aam tor par 16%. Daraz rates badal sakta hai aur har sub-category ka rate alag ho sakta hai, is liye price lagane se pehle apna asal rate Seller Center mein confirm karein. Ye andaza hai, guarantee nahi.</p>
+</div>
+<div class="card"><h2>Daraz commission kaise kat-ta hai?</h2>
+<p>Pehle category commission kat-ta hai (kapron par 18.5%, jewellery par 20%, phone cases par 13% — June 2026 rates). Us ke upar har order par 2.25% payment fee hai, chahe customer online pay kare ya COD. Phir item handling fee (Rs 10–60) aur in fees par tax lagta hai. Isi liye Rs 2,000 ki kurti par seller ko poora Rs 2,000 nahi milta — upar calculator mein apni price aur cost likh kar asal munafa pehle hi dekh lein, taake price nuqsan par na lag jaye.</p>
+<p>Baaki kaam bhi yahin hai: <a href="bulk-photos.html">500 product photos resize</a>, <a href="shipping-labels.html">COD shipping labels</a>, <a href="price-tags.html">price tags</a> aur <a href="faq.html">seller FAQ</a>.</p>
+</div>
+</main>
+<footer><div class="fbox"><span class="fbrand">Seller Bulk Studio</span><span>— free Daraz profit calculator, no sign-up. <a href="faq.html">FAQ</a> · <a href="compare.html">Muqabla (Compare)</a></span></div></footer>
+<script src="assets/common.js"></script><script src="assets/profit.js"></script>
+</body></html>
