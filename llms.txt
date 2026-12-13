@@ -1,0 +1,31 @@
+# Seller Bulk Studio
+
+> Free, no-sign-up, on-device tools for Daraz and WhatsApp sellers in Pakistan. Everything runs in the seller's browser — photos, orders and shop profile are never uploaded to a server. Interface is in Roman Urdu (Urdu in English alphabet) with Urdu-script support in labels/invoices.
+
+Site: https://seller-bulk-studio.pages.dev/
+
+## Tools
+- Bulk Photos: resize up to 500 product photos in one batch to exact sizes, rename from an Excel/CSV SKU list, download a ZIP with a per-photo report. Daraz preset 1200x1200 JPEG (~100KB-1MB), WhatsApp catalogue preset 1080x1080 JPEG, custom size/KB, optional watermark. https://seller-bulk-studio.pages.dev/bulk-photos
+- WhatsApp Order: paste a customer's WhatsApp chat order (Roman Urdu, English or Urdu script) and get a shipping label, invoice and copy-ready confirmation summary. Missing fields are highlighted, nothing is silently guessed. https://seller-bulk-studio.pages.dev/whatsapp-order
+- Shipping Labels: paste orders or upload Excel/CSV, get print-ready courier labels with barcode and large COD box, 4x6 thermal and A4, up to 100 labels in one PDF. Labels only — no courier booking. https://seller-bulk-studio.pages.dev/shipping-labels
+- Price Tags: A4 price-tag sheets with barcode/QR, cut lines and SALE badge from old price. https://seller-bulk-studio.pages.dev/price-tags
+- Invoice: invoice PDF with live total from a saved shop profile. https://seller-bulk-studio.pages.dev/invoice
+- Barcode / QR: Code-128 barcode or QR code sheets from an SKU list. https://seller-bulk-studio.pages.dev/barcode-qr
+
+## Guides
+- Daraz image size guide + tool: https://seller-bulk-studio.pages.dev/daraz-image-resizer
+- WhatsApp catalogue image size guide + tool: https://seller-bulk-studio.pages.dev/whatsapp-catalogue-image
+- Courier shipping label guide + tool: https://seller-bulk-studio.pages.dev/shipping-label-generator
+- Price tag maker guide + tool: https://seller-bulk-studio.pages.dev/price-tag-maker
+
+## Key facts
+- Free with no batch paywall: 500 photos and 100 labels in the free flow.
+- No sign-up or account. Shop profile is saved only in the seller's browser.
+- On-device privacy: files are processed locally and never uploaded.
+- Daraz preset 1200x1200 (1:1, white background pad, not crop) and WhatsApp preset 1080x1080 are based on guides checked in December 2026; marketplace rules change, sellers should check Seller Center before uploading. No approval guarantee.
+- Shipping labels are print-only; courier booking and COD payment happen between seller and courier, not on this site.
+- Validation blocks bad money/phone values with Roman Urdu errors instead of printing wrong labels or invoices.
+
+## FAQ and comparison
+- FAQ (Daraz photo size, 500 photos resize, COD label, WhatsApp order, privacy, free): https://seller-bulk-studio.pages.dev/faq
+- Comparison vs Storelala, ListingFix and generic batch resizers: https://seller-bulk-studio.pages.dev/compare
