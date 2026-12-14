@@ -46,20 +46,28 @@
 <div class="row3">
 <div><label for="commission">Commission %</label><input id="commission" type="number" min="0" step="0.01" value="18.5"></div>
 <div><label for="payfee">Payment fee %</label><input id="payfee" type="number" min="0" step="0.01" value="2.25"></div>
-<div><label for="handling">Handling fee (Rs)</label><input id="handling" type="number" min="0" value="50"></div>
+<div><label for="handling">Handling fee (Rs) — price se khud bharta hai</label><input id="handling" type="number" min="0" value="20"></div>
 </div>
+<p class="mut">Handling fee price band se hai: Rs 500 tak Rs 10, Rs 501–1,000 par Rs 15, Rs 1,001–2,000 par Rs 20, Rs 2,000 se upar Rs 60. Price badlein to ye khud badal jata hai; apna rate khud likhein to wohi rahega.</p>
 <div class="row3">
 <div><label for="feetax">Fees par tax %</label><input id="feetax" type="number" min="0" step="0.01" value="16"></div>
 <div><label for="wht">Withholding % (agar kat-ta hai)</label><input id="wht" type="number" min="0" step="0.01" value="0"></div>
 <div><label for="other">Packing / ads kharcha (Rs)</label><input id="other" type="number" min="0" value="80"></div>
 </div>
+<p><strong>Programme fees (agar aap shamil hain to tick karein):</strong></p>
+<div class="row3">
+<div><label for="fsm"><input id="fsmOn" type="checkbox"> Free Shipping Max %</label><input id="fsm" type="number" min="0" step="0.01" value="6"></div>
+<div><label for="voucher"><input id="voucherOn" type="checkbox"> Voucher Max %</label><input id="voucher" type="number" min="0" step="0.01" value="3"></div>
+<div><label for="fbd"><input id="fbdOn" type="checkbox"> Fulfilled by Daraz (Rs/order)</label><input id="fbd" type="number" min="0" value="60"></div>
+</div>
+<p class="mut">Programme rates reported hain — Free Shipping Max 6% (kam se kam Rs 30, zyada se zyada Rs 200), Voucher Max 3% (zyada se zyada Rs 5,000), Fulfilled by Daraz pick &amp; pack Rs 60/order. Apna asal rate Seller Center mein confirm karein; har rate yahan badla ja sakta hai. Withholding par sources alag alag kehte hain, is liye wo bhi khud likhne par rakha hai.</p>
 <p class="btnrow"><button class="btn ghost" id="sampleBtn" type="button">Sample bhar dein</button></p>
 <p id="status" class="statusline"></p>
 <div id="result"></div>
-<p class="mut">Rates Daraz University ke PK Commission Rates (1 June 2026 se) par mabni hain — payment fee 2.25%, handling fee item price ke hisaab se Rs 10–60, fees par tax aam tor par 16%. Daraz rates badal sakta hai aur har sub-category ka rate alag ho sakta hai, is liye price lagane se pehle apna asal rate Seller Center mein confirm karein. Ye andaza hai, guarantee nahi.</p>
+<p class="mut">Rates Daraz University ke PK Commission Rates (1 June 2026 se) par mabni hain — payment fee 2.25%, handling fee price band se Rs 10 / 15 / 20 / 60, fees par tax aam tor par 16%. Daraz rates badal sakta hai aur har sub-category ka rate alag ho sakta hai, is liye price lagane se pehle apna asal rate Seller Center mein confirm karein. Ye andaza hai, guarantee nahi.</p>
 </div>
 <div class="card"><h2>Daraz commission kaise kat-ta hai?</h2>
-<p>Pehle category commission kat-ta hai (kapron par 18.5%, jewellery par 20%, phone cases par 13% — June 2026 rates). Us ke upar har order par 2.25% payment fee hai, chahe customer online pay kare ya COD. Phir item handling fee (Rs 10–60) aur in fees par tax lagta hai. Isi liye Rs 2,000 ki kurti par seller ko poora Rs 2,000 nahi milta — upar calculator mein apni price aur cost likh kar asal munafa pehle hi dekh lein, taake price nuqsan par na lag jaye.</p>
+<p>Pehle category commission kat-ta hai (kapron par 18.5%, jewellery par 20%, phone cases par 13% — June 2026 rates). Us ke upar har order par 2.25% payment fee hai, chahe customer online pay kare ya COD. Phir item handling fee price band se lagti hai (Rs 500 tak Rs 10, Rs 1,000 tak Rs 15, Rs 2,000 tak Rs 20, us se upar Rs 60 — Rs 2,000 se zara upar jate hi fee Rs 20 se Rs 60 ho jati hai, is ka khayal rakhein) aur in fees par tax lagta hai. Misal: Rs 2,000 ki kurti, cost Rs 1,100 aur packing/ads Rs 80 ho to Daraz se takreeban Rs 1,495 milta hai aur munafa takreeban Rs 315 bachta hai. Isi liye Rs 2,000 ki kurti par seller ko poora Rs 2,000 nahi milta — upar calculator mein apni price aur cost likh kar asal munafa pehle hi dekh lein, taake price nuqsan par na lag jaye.</p>
 <p>Baaki kaam bhi yahin hai: <a href="bulk-photos.html">500 product photos resize</a>, <a href="shipping-labels.html">COD shipping labels</a>, <a href="price-tags.html">price tags</a> aur <a href="faq.html">seller FAQ</a>.</p>
 </div>
 </main>
