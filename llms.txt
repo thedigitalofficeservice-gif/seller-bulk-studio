@@ -11,6 +11,13 @@ Site: https://seller-bulk-studio.pages.dev/
 - Price Tags: A4 price-tag sheets with barcode/QR, cut lines and SALE badge from old price. https://seller-bulk-studio.pages.dev/price-tags
 - Invoice: invoice PDF with live total from a saved shop profile. https://seller-bulk-studio.pages.dev/invoice
 - Barcode / QR: Code-128 barcode or QR code sheets from an SKU list. https://seller-bulk-studio.pages.dev/barcode-qr
+- Daraz Profit Calculator: payout, profit and break-even after category commission, payment fee, handling bands and tax. https://seller-bulk-studio.pages.dev/daraz-profit-calculator
+- Daraz SKU Generator: bulk variant SKU codes from category, product, colours and sizes, copy or CSV. https://seller-bulk-studio.pages.dev/sku-generator
+- Courier Charges Calculator: compare TCS, Leopards, PostEx and M&P charges with volumetric weight and COD fee, editable rates. https://seller-bulk-studio.pages.dev/courier-charges-calculator
+- WhatsApp Catalogue Maker: product photos and prices into a catalogue PDF for WhatsApp, plus copy-ready price list. https://seller-bulk-studio.pages.dev/whatsapp-catalogue-maker
+- Selling Price Calculator: selling price from product cost, Daraz commission and target profit or margin. https://seller-bulk-studio.pages.dev/selling-price-calculator
+- Packing Slip Generator: parcel packing slip PDF with items and quantities, no prices. https://seller-bulk-studio.pages.dev/packing-slip-generator
+- Return Parcel Calculator: monthly cost of refused/returned COD parcels and how much to add to each price. https://seller-bulk-studio.pages.dev/return-parcel-calculator
 
 ## Guides
 - Daraz image size guide + tool: https://seller-bulk-studio.pages.dev/daraz-image-resizer
