@@ -19,6 +19,11 @@ Site: https://seller-bulk-studio.pages.dev/
 - Packing Slip Generator: parcel packing slip PDF with items and quantities, no prices. https://seller-bulk-studio.pages.dev/packing-slip-generator
 - Return Parcel Calculator: monthly cost of refused/returned COD parcels and how much to add to each price. https://seller-bulk-studio.pages.dev/return-parcel-calculator
 
+- Price List Maker: category-wise price list PDF plus WhatsApp copy text, SALE badge from old price. https://seller-bulk-studio.pages.dev/price-list-maker
+- Discount Calculator: sale price, savings and stacked second discount, plus reverse discount percent. https://seller-bulk-studio.pages.dev/discount-calculator
+- Quotation Generator: quotation PDF with valid-till date, discount, tax and WhatsApp summary. https://seller-bulk-studio.pages.dev/quotation-generator
+- Cash Memo Generator: cash memo PDF A4 or 80mm thermal, change calculation and amount in words. https://seller-bulk-studio.pages.dev/cash-memo-generator
+
 ## Guides
 - Daraz image size guide + tool: https://seller-bulk-studio.pages.dev/daraz-image-resizer
 - WhatsApp catalogue image size guide + tool: https://seller-bulk-studio.pages.dev/whatsapp-catalogue-image

@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quotation Generator — Free Quotation PDF Banayein Pakistan</title>
+<meta name="description" content="Free quotation generator Pakistan: items, quantity aur rate likhein, discount/tax ke saath saaf quotation PDF banayein, valid date ke saath. No sign-up.">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon-180.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/app.css"></head><body>
+<header class="top"><div class="wrap">
+<div class="brandrow">
+<div class="logo"><img src="assets/logo-512.png" alt="Seller Bulk Studio logo" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block"></div>
+<div><div class="brand">Seller Bulk <span class="hl">Studio</span></div><div class="tagline">Quotation Generator — rate wali quotation PDF</div></div>
+<div class="badges"><span class="badge">100% Free</span><span class="badge">No Sign-up</span><span class="badge">Private — on-device</span></div></div>
+<nav class="tabs"><a href="index.html">Home</a><a href="bulk-photos.html">Bulk Photos</a><a href="shipping-labels.html">Shipping Labels</a><a href="whatsapp-order.html">WhatsApp Order</a><a href="price-tags.html">Price Tags</a><a href="invoice.html">Invoice</a><a href="barcode-qr.html">Barcode / QR</a><a href="daraz-profit-calculator.html">Profit Calculator</a><a href="sku-generator.html">SKU Generator</a><a href="courier-charges-calculator.html">Courier Calculator</a><a href="whatsapp-catalogue-maker.html">Catalogue Maker</a><a href="selling-price-calculator.html">Selling Price</a><a href="packing-slip-generator.html">Packing Slip</a><a href="return-parcel-calculator.html">Return Calculator</a><a href="price-list-maker.html">Price List</a><a href="discount-calculator.html">Discount Calculator</a><a class="on" href="quotation-generator.html">Quotation</a><a href="cash-memo-generator.html">Cash Memo</a></nav>
+</div></header>
+<main>
+<p class="privacy"><span><strong>Privacy:</strong> Aap ka data is device se bahar nahi jata — koi upload nahi.</span></p>
+<h1>Quotation Generator — free quotation PDF banayein</h1>
+<div class="stepbar"><div class="sb"><span class="n">1</span>Customer likhein</div><div class="sb"><span class="n">2</span>Items + rate dein</div><div class="sb"><span class="n">3</span>Quotation PDF lein</div></div>
+<div class="card">
+<div id="profileBox"></div>
+<div class="row"><div><label for="custName">Customer name *</label><input id="custName" placeholder="e.g. Ahmed Traders"></div>
+<div><label for="quoteNo">Quotation number</label><input id="quoteNo"></div></div>
+<div class="row"><div><label for="validDays">Price kitne din valid hai?</label><input id="validDays" inputmode="numeric" value="15"></div>
+<div><label for="custPhone">Customer phone (optional)</label><input id="custPhone" placeholder="0300 1234567"></div></div>
+<label for="items">Items — har line: Naam, Quantity, Rate (Rs)</label>
+<textarea id="items" rows="5">Cotton Kurta, 50, 1450
+Black Shirt, 100, 980</textarea>
+<div class="row"><div><label for="discPct">Discount % (optional)</label><input id="discPct" inputmode="decimal" placeholder="0"></div>
+<div><label for="taxPct">Tax % (optional — apna rate khud likhein)</label><input id="taxPct" inputmode="decimal" placeholder="0"></div></div>
+<label for="terms">Terms / note (optional)</label>
+<input id="terms" placeholder="50% advance, baqi delivery par. Delivery charges alag.">
+<p class="btnrow"><button class="btn" id="pdfBtn" type="button">Quotation PDF download</button><button class="btn ghost" id="copyBtn" type="button">WhatsApp summary copy karein</button></p>
+<p id="status" class="statusline"></p><div id="errbox"></div><div id="preview"></div>
+<p class="mut">Order pakka ho jaye to <a href="invoice.html">Invoice</a> bana lein. Tax rate apna khud confirm karein — ye tool tax ka mashwara nahi deta.</p>
+</div>
+<div class="card"><h2>Quotation kyun bhejein?</h2><p>Bulk ya wholesale customer pehle rate mangta hai. Saaf quotation PDF mein item, quantity, rate aur valid date likhi ho to customer ko bharosa hota hai aur baad mein rate par behes nahi hoti.</p></div>
+</main>
+<footer><div class="fbox"><span class="fbrand">Seller Bulk Studio</span><span>— free seller tools, no sign-up. <a href="faq.html">FAQ</a> · <a href="compare.html">Muqabla (Compare)</a></span></div></footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="assets/common.js"></script><script src="assets/quotation.js"></script>
+</body></html>
