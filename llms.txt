@@ -24,6 +24,9 @@ Site: https://seller-bulk-studio.pages.dev/
 - Quotation Generator: quotation PDF with valid-till date, discount, tax and WhatsApp summary. https://seller-bulk-studio.pages.dev/quotation-generator
 - Cash Memo Generator: cash memo PDF A4 or 80mm thermal, change calculation and amount in words. https://seller-bulk-studio.pages.dev/cash-memo-generator
 
+- WhatsApp Order Link Generator: wa.me click-to-chat link with a ready order/price/catalogue message, QR PNG and website button code. https://seller-bulk-studio.pages.dev/whatsapp-order-link-generator
+- Size Chart Maker: kurta/kameez, t-shirt, trouser, kids and shoe size charts in inches or cm, PNG 1080x1080, WhatsApp text, HTML table and CSV. https://seller-bulk-studio.pages.dev/size-chart-maker
+
 ## Guides
 - Daraz image size guide + tool: https://seller-bulk-studio.pages.dev/daraz-image-resizer
 - WhatsApp catalogue image size guide + tool: https://seller-bulk-studio.pages.dev/whatsapp-catalogue-image
