@@ -49,8 +49,10 @@ function buildWaLink(countryRaw,phoneRaw,messageRaw){
 if(typeof module!=="undefined"&&module.exports){module.exports={normalizePhone:normalizePhone,buildMessage:buildMessage,buildWaLink:buildWaLink};}
 if(typeof document!=="undefined"){
   var $=function(id){return document.getElementById(id)};
-  var current=null,qrTimer=null;
-  function regenMessage(){
+  var current=null,qrTimer=null,manualMsg=false;
+  function regenMessage(force){
+    if(manualMsg&&!force){render();return;}
+    manualMsg=false;
     $("message").value=buildMessage($("template").value,$("shop").value,$("product").value,$("price").value);
     render();
   }
@@ -78,7 +80,9 @@ if(typeof document!=="undefined"){
     function fallback(){var t=document.createElement("textarea");t.value=text;document.body.appendChild(t);t.select();try{document.execCommand("copy");done();}catch(e){$("status").textContent="Copy nahi hua — link select karke khud copy kar lein.";}t.remove();}
   }
   ["country","phone","message"].forEach(function(id){$(id).addEventListener("input",render);$(id).addEventListener("change",render);});
-  ["template","shop","product","price"].forEach(function(id){$(id).addEventListener("input",regenMessage);$(id).addEventListener("change",regenMessage);});
+  ["shop","product","price"].forEach(function(id){$(id).addEventListener("input",function(){regenMessage(false);});});
+  $("template").addEventListener("change",function(){regenMessage(true);});
+  $("message").addEventListener("input",function(){manualMsg=true;});
   $("copyLink").addEventListener("click",function(){if(current)copyText(current.link,this,"WhatsApp link");});
   $("copyHtml").addEventListener("click",function(){if(current)copyText(current.htmlButton,this,"Website button code");});
   $("dlQr").addEventListener("click",function(){
@@ -91,5 +95,5 @@ if(typeof document!=="undefined"){
   var p=SBS.loadProfile();
   if(p.shopName)$("shop").value=p.shopName;
   if(p.shopPhone)$("phone").value=p.shopPhone;
-  regenMessage();
+  regenMessage(true);
 }
